@@ -1,0 +1,492 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Bechedaw brand tokens -> utilities (bg-emerald, text-amber, border-hair ...) */
+  --color-ink: var(--ink);
+  --color-emerald: var(--brand-emerald);
+  --color-emerald-bright: var(--brand-emerald-bright);
+  --color-emerald-tint: var(--brand-emerald-tint);
+  /* ink to lay on a solid emerald fill — flips with the theme so white copy
+     never lands on the bright dark-mode teal (bg-emerald text-on-emerald) */
+  --color-on-emerald: var(--brand-on-emerald);
+  --color-amber: var(--brand-amber);
+  --color-amber-tint: var(--brand-amber-tint);
+  /* amber used as *ink* — brand amber is too light for text on light cards,
+     so text/glyph amber gets its own darker value (unchanged in dark theme) */
+  --color-amber-ink: var(--brand-amber-ink);
+  --color-hair: var(--hair);
+
+  /* theme-stable light-on-dark surfaces -> bg-nav / bg-cta / text-cta-ink ... */
+  --color-nav: var(--nav-surface);
+  --color-nav-label: var(--nav-label);
+  --color-nav-label-active: var(--nav-label-active);
+  --color-cta: var(--cta-surface);
+  --color-cta-ink: var(--cta-ink);
+  --color-cta-ink-soft: var(--cta-ink-soft);
+
+  /* category tints -> bg-tint-electronics ... */
+  --color-tint-electronics: var(--tint-electronics);
+  --color-tint-furniture: var(--tint-furniture);
+  --color-tint-vehicles: var(--tint-vehicles);
+  --color-tint-books: var(--tint-books);
+  --color-tint-fashion: var(--tint-fashion);
+  --color-tint-appliances: var(--tint-appliances);
+
+  /* hero-film palette -> bg-film-ground / text-film-eyebrow ... */
+  --color-film-ground: var(--film-ground);
+  --color-film-eyebrow: var(--film-eyebrow);
+  --color-film-act-list: var(--film-act-list);
+  --color-film-act-trust: var(--film-act-trust);
+  --color-film-act-deal: var(--film-act-deal);
+  --color-film-act-hand-off: var(--film-act-hand-over);
+
+  /* status palette -> text-status-pending / bg-status-paid ... */
+  --color-status-pending: var(--status-pending);
+  --color-status-confirmed: var(--status-confirmed);
+  --color-status-shipped: var(--status-shipped);
+  --color-status-delivered: var(--status-delivered);
+  --color-status-cancelled: var(--status-cancelled);
+  --color-status-refunded: var(--status-refunded);
+  --color-status-paid: var(--status-paid);
+  --color-status-unpaid: var(--status-unpaid);
+  --color-status-failed: var(--status-failed);
+
+  /* condition palette -> bg-condition-new ... */
+  --color-condition-new: var(--condition-new);
+  --color-condition-like-new: var(--condition-like-new);
+  --color-condition-used: var(--condition-used);
+  --color-condition-refurbished: var(--condition-refurbished);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* --- raw Bechedaw palette (never used directly in components) --- */
+  --sand: #fafaf8;
+  --ink: #0f172a;
+  --brand-emerald: #0f766e;
+  --brand-emerald-bright: #0d9488;
+  --brand-emerald-tint: #f0fdfa;
+  --brand-on-emerald: #ffffff;
+  --brand-amber: #d97706;
+  --brand-amber-ink: #92400e;
+  --brand-amber-tint: #fef3c7;
+  --hair: #e5e7eb;
+
+  /* --- theme-stable light-on-dark surfaces -------------------------------
+     The sticky navbar and the closing CTA are deliberately deep-emerald in
+     *both* themes. They carry white / mint copy, and a surface that flipped
+     with the toggle would wash that copy out. Declared only here — never in
+     `.dark` — so they stay put when the theme changes. */
+  --nav-surface: #07312e;
+  --nav-hairline: rgba(255, 255, 255, 0.14);
+  --nav-label: #d9e8e5;
+  --nav-label-active: #ffffff;
+  --cta-surface: #062724;
+  --cta-ink: #ffffff;
+  --cta-ink-soft: #d9e8e5;
+
+  --tint-electronics: #e7f2f4;
+  --tint-furniture: #f6eee1;
+  --tint-vehicles: #e8ecf5;
+  --tint-books: #efe9f7;
+  --tint-fashion: #fbe9ef;
+  --tint-appliances: #e9f4ec;
+
+  --status-pending: #d97706;
+  --status-confirmed: #2563eb;
+  --status-shipped: #7c3aed;
+  --status-delivered: #16a34a;
+  --status-cancelled: #64748b;
+  --status-refunded: #e11d48;
+  --status-paid: #16a34a;
+  --status-unpaid: #64748b;
+  --status-failed: #dc2626;
+
+  --condition-new: #0f766e;
+  --condition-like-new: #0369a1;
+  --condition-used: #b45309;
+  --condition-refurbished: #6d28d9;
+
+  /* --- hero-film palette (the four-beat marketplace story) --- */
+  --film-ground: #04191a;
+  --film-ink: #eafaf7;
+  --film-ink-soft: #8fb8b2;
+  --film-eyebrow: #5eead4;
+  --film-act-list: #2dd4bf;
+  --film-act-trust: #38bdf8;
+  --film-act-deal: #fbbf24;
+  --film-act-hand-over: #34d399;
+
+  /* --- shadcn semantic layer --- */
+  --background: var(--sand);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-emerald);
+  --primary-foreground: #ffffff;
+  --secondary: var(--hair);
+  --secondary-foreground: var(--ink);
+  --muted: #f1f3f2;
+  --muted-foreground: #5b6b73;
+  --accent: var(--brand-emerald-tint);
+  --accent-foreground: var(--brand-emerald);
+  --destructive: #dc2626;
+  --border: var(--hair);
+  --input: var(--hair);
+  --ring: var(--brand-emerald);
+
+  --chart-1: var(--brand-emerald);
+  --chart-2: var(--brand-amber);
+  --chart-3: #2563eb;
+  --chart-4: #7c3aed;
+  --chart-5: #e11d48;
+
+  --radius: 0.75rem;
+
+  /* dashboard rail = deep emerald */
+  --sidebar: #07312e;
+  --sidebar-foreground: #e3f2ef;
+  --sidebar-primary: var(--brand-amber);
+  --sidebar-primary-foreground: #1a1204;
+  --sidebar-accent: rgba(255, 255, 255, 0.09);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.14);
+  --sidebar-ring: var(--brand-amber);
+}
+
+.dark {
+  --sand: #0b1120;
+  --ink: #e6edf5;
+  --brand-emerald: #2dd4bf;
+  --brand-emerald-bright: #5eead4;
+  --brand-emerald-tint: #0d2b2a;
+  --brand-on-emerald: #04110f;
+  --brand-amber: #fbbf24;
+  --brand-amber-ink: #fbbf24;
+  --brand-amber-tint: #3a2c0b;
+  --hair: #1f2937;
+
+  --tint-electronics: #10262a;
+  --tint-furniture: #2a2317;
+  --tint-vehicles: #18202f;
+  --tint-books: #241d33;
+  --tint-fashion: #331a24;
+  --tint-appliances: #17281c;
+
+  --condition-new: #2dd4bf;
+  --condition-like-new: #38bdf8;
+  --condition-used: #fbbf24;
+  --condition-refurbished: #a78bfa;
+
+  --film-ground: #03110f;
+  --film-ink: #f1fbf9;
+  --film-ink-soft: #8fb8b2;
+
+  --background: var(--sand);
+  --foreground: var(--ink);
+  --card: #111827;
+  --card-foreground: var(--ink);
+  --popover: #111827;
+  --popover-foreground: var(--ink);
+  --primary: var(--brand-emerald);
+  --primary-foreground: #04110f;
+  --secondary: #1b2431;
+  --secondary-foreground: var(--ink);
+  --muted: #1b2431;
+  --muted-foreground: #93a4b3;
+  --accent: #0d2b2a;
+  --accent-foreground: #8ff0e2;
+  --destructive: #f87171;
+  --border: var(--hair);
+  --input: var(--hair);
+  --ring: var(--brand-emerald);
+
+  --chart-1: var(--brand-emerald);
+  --chart-2: var(--brand-amber);
+  --chart-3: #60a5fa;
+  --chart-4: #a78bfa;
+  --chart-5: #fb7185;
+
+  --sidebar: #06201e;
+  --sidebar-foreground: #e3f2ef;
+  --sidebar-primary: var(--brand-amber);
+  --sidebar-primary-foreground: #1a1204;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: var(--brand-amber);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans antialiased;
+    scroll-behavior: smooth;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight text-balance;
+  }
+  /* Prices and counts never jitter as digits change. */
+  .tnum {
+    @apply tabular-nums;
+  }
+}
+
+@layer utilities {
+  /* faint marketplace grid used behind light sections */
+  .bc-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .bc-shell {
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8;
+  }
+  .bc-section {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+  .bc-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-emerald;
+  }
+  .bc-h1 {
+    @apply text-4xl leading-[1.05] sm:text-5xl lg:text-6xl;
+  }
+  .bc-h2 {
+    @apply text-2xl leading-tight sm:text-3xl lg:text-4xl;
+  }
+  .bc-h3 {
+    @apply text-lg leading-snug sm:text-xl;
+  }
+  .bc-body {
+    @apply text-[15px] leading-relaxed sm:text-base;
+  }
+  .bc-card-hover {
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease;
+  }
+  .bc-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -24px color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+
+  /* Elastic landing applied once the featured listings section is reached. */
+  .bc-featured-land {
+    animation: bc-featured-land 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: top left;
+  }
+
+  /* Loading shimmer. One brand-tinted sweep is shared by every skeleton in the
+     app so all placeholder states read as a single system. */
+  .bc-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .bc-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--card) 62%, transparent) 42%,
+      color-mix(in oklab, var(--brand-emerald) 14%, transparent) 56%,
+      transparent 100%
+    );
+    animation: bc-shimmer 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+
+  /* Progressive image fade — a loaded bitmap eases in over its shimmer. */
+  .bc-img-fade {
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Route progress — a hairline brand bar pinned to the very top edge. */
+  .bc-progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bc-progress[data-active="true"] {
+    opacity: 1;
+  }
+  .bc-progress-bar {
+    height: 100%;
+    border-radius: 0 999px 999px 0;
+    background: var(--brand-emerald);
+    box-shadow: 0 0 12px color-mix(in oklab, var(--brand-emerald) 55%, transparent);
+    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 3D tilt card — perspective container for marketplace tiles. */
+  .bc-perspective {
+    perspective: 1200px;
+  }
+  .bc-tilt {
+    transform-style: preserve-3d;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes bc-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes bc-featured-land {
+  0% {
+    opacity: 0.72;
+    transform: translateY(18px) scale(0.99);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-7px) scale(1.004);
+  }
+  78% {
+    transform: translateY(3px) scale(0.999);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Glassy sticky nav — rides the theme-stable deep-emerald surface. */
+.bc-glass-header {
+  background: color-mix(in oklab, var(--nav-surface) 86%, transparent);
+  border-bottom-color: var(--nav-hairline);
+  box-shadow: 0 1px 0 color-mix(in oklab, #000 22%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+.dark .bc-glass-header {
+  background: color-mix(in oklab, var(--nav-surface) 90%, transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bc-glass-header,
+  .dark .bc-glass-header {
+    background: var(--nav-surface);
+  }
+}
+
+/* Marquee track used by the trust bar on the landing page. */
+@keyframes bc-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.bc-marquee {
+  animation: bc-marquee 32s linear infinite;
+}
+.bc-marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* Slow ambient float for decorative marketplace blobs. */
+@keyframes bc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.bc-float {
+  animation: bc-float 9s ease-in-out infinite;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  background-color: var(--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .bc-shimmer::after {
+    animation: none;
+  }
+  .bc-marquee {
+    animation: none;
+  }
+}
