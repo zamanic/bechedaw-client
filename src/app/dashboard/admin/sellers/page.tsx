@@ -1,0 +1,192 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { ExternalLink, ShieldCheck } from "lucide-react";
+
+import { DashboardSelectFilter } from "@/components/dashboard/list-filter";
+import { DashboardPageHeader } from "@/components/dashboard/page-header";
+import { DashboardPagination } from "@/components/dashboard/pagination";
+import { SellerApplicationActions } from "@/components/dashboard/seller-manager";
+import { EmptyState } from "@/components/empty-state";
+import { ApplicationStatusBadge } from "@/components/status-badge";
+import { requireAdmin } from "@/lib/guards";
+import { firstParam, pageParam, queryString, type RawSearchParams } from "@/lib/search-params";
+import { serverFetch } from "@/lib/server-api";
+import {
+  APPLICATION_STATUSES,
+  APPLICATION_STATUS_LABEL,
+  formatDate,
+  type Paginated,
+  type SellerApplication,
+} from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Seller applications",
+  robots: { index: false, follow: false },
+};
+
+const PAGE_SIZE = 12;
+
+const STATUS_OPTIONS = APPLICATION_STATUSES.map((status) => ({
+  value: status,
+  label: APPLICATION_STATUS_LABEL[status],
+}));
+
+export default function AdminSellersPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  return (
+    <Suspense fallback={<SellersSkeleton />}>
+      <ApplicationsList searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ApplicationsList({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  await requireAdmin();
+
+  const params = await searchParams;
+  const status = firstParam(params.status);
+  const page = pageParam(params.page);
+
+  const result = await serverFetch<Paginated<SellerApplication>>(
+    `/api/seller-applications?${queryString({ status, page, pageSize: PAGE_SIZE })}`,
+    { auth: true }
+  );
+
+  const applications = result?.data ?? [];
+  const pagination = result?.pagination ?? null;
+  const basePath = `/dashboard/admin/sellers?${queryString({ status })}`;
+
+  return (
+    <div className="space-y-6">
+      <DashboardPageHeader
+        eyebrow="Admin · Verification"
+        title="Seller applications."
+        description="Approving an application grants the account permission to publish listings. Until a decision lands here, the applicant can browse and buy but cannot sell."
+      />
+
+      <DashboardSelectFilter
+        param="status"
+        value={status}
+        options={STATUS_OPTIONS}
+        allLabel="All applications"
+        label="Application status"
+        className="w-full sm:w-64"
+      />
+
+      {!result ? (
+        <EmptyState
+          icon={ShieldCheck}
+          title="We could not load the application queue"
+          description="The admin service did not respond just now. Nothing has been decided — reload the page to try again."
+          actionLabel="Back to the control room"
+          actionHref="/dashboard/admin"
+        />
+      ) : applications.length === 0 ? (
+        <EmptyState
+          icon={ShieldCheck}
+          title={status ? "No applications with that status" : "No applications yet"}
+          description={
+            status
+              ? "Try a different status, or clear the filter to see the whole queue."
+              : "When a buyer applies to sell, their request lands here with the document they uploaded."
+          }
+          actionLabel="Clear the filter"
+          actionHref="/dashboard/admin/sellers"
+        />
+      ) : (
+        <ul className="space-y-3">
+          {applications.map((application) => (
+            <li key={application.id} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate font-medium text-ink">
+                      {application.businessName || "Unnamed business"}
+                    </p>
+                    <ApplicationStatusBadge status={application.status} />
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {application.applicantName || "Unknown applicant"} ·{" "}
+                    {application.applicantEmail || "no email on file"} · applied{" "}
+                    {formatDate(application.createdAt)}
+                  </p>
+
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {application.businessDescription || "No business description provided."}
+                  </p>
+
+                  {application.reviewNote ? (
+                    <p className="mt-3 rounded-lg bg-secondary/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                      <span className="font-semibold text-ink">Reviewer note: </span>
+                      {application.reviewNote}
+                    </p>
+                  ) : null}
+
+                  <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
+                    {/^https?:\/\//i.test(application.nidOrDocument) ? (
+                      <a
+                        href={application.nidOrDocument}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 font-semibold text-emerald hover:underline"
+                      >
+                        View uploaded document
+                        <ExternalLink className="size-3.5" aria-hidden />
+                      </a>
+                    ) : (
+                      <span className="text-muted-foreground">No document uploaded.</span>
+                    )}
+                    {application.reviewedAt ? (
+                      <span className="text-muted-foreground">
+                        Decided {formatDate(application.reviewedAt)}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="shrink-0 lg:pt-1">
+                  <SellerApplicationActions
+                    applicationId={application.id}
+                    applicantName={application.applicantName}
+                    businessName={application.businessName}
+                    status={application.status}
+                  />
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pagination ? (
+        <DashboardPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          basePath={basePath}
+          label="Application pages"
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function SellersSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="border-b border-border/70 pb-6">
+        <div className="bc-shimmer h-3 w-32 rounded-full bg-muted" />
+        <div className="bc-shimmer mt-3 h-8 w-64 rounded-lg bg-muted" />
+        <div className="bc-shimmer mt-3 h-4 w-full max-w-2xl rounded-full bg-muted" />
+      </div>
+      <div className="bc-shimmer h-16 w-full rounded-lg bg-muted sm:w-64" />
+      <div className="space-y-3">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="bc-shimmer h-40 rounded-2xl bg-muted" />
+        ))}
+      </div>
+    </div>
+  );
+}
