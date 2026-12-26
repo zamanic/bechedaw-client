@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 const MAX_IMAGES = 8;
 const MAX_TAGS = 10;
 const PRICE_CEILING = 100_000_000;
-const URL_PATTERN = /^https?:\/\//i;
+const URL_PATTERN = /^(https?:\/\/|\/images\/)/i;
 
 export interface ListingFormCategory {
   id: string;
@@ -132,19 +132,19 @@ export function ListingForm({
     return next;
   }
 
-  async function handleFiles(list: FileList | null) {
-    if (!list || list.length === 0) return;
+  async function handleFiles(files: File[]) {
+    if (files.length === 0) return;
     const room = MAX_IMAGES - images.length;
     if (room <= 0) {
       toast.error(`You can add up to ${MAX_IMAGES} photos.`);
       return;
     }
-    const files = Array.from(list).slice(0, room);
+    const selected = files.slice(0, room);
 
     setUploading(true);
     const added: string[] = [];
     try {
-      for (const file of files) {
+      for (const file of selected) {
         const rejection = imageRejection(file);
         if (rejection) {
           toast.error(REJECTION_MESSAGE[rejection]);
@@ -167,8 +167,17 @@ export function ListingForm({
   }
 
   function addUrl() {
-    const url = urlInput.trim();
-    if (!url) return;
+    const raw = urlInput.trim();
+    if (!raw) {
+      toast.error("Paste an image link first, or upload a photo.");
+      return;
+    }
+    // Accept links pasted without a scheme (e.g. "i.ibb.co/abc/photo.jpg").
+    const url = /^(\/images\/|https?:\/\/)/i.test(raw)
+      ? raw
+      : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(raw)
+        ? `https://${raw}`
+        : raw;
     if (!URL_PATTERN.test(url)) {
       toast.error("Image links have to start with http.");
       return;
@@ -180,6 +189,7 @@ export function ListingForm({
     setImages((prev) => [...prev, url]);
     setErrors((prev) => ({ ...prev, images: undefined }));
     setUrlInput("");
+    toast.success("Photo link added.");
   }
 
   function moveImage(index: number) {
@@ -335,7 +345,9 @@ export function ListingForm({
               accept={IMAGE_ACCEPT}
               multiple
               onChange={(event) => {
-                const files = event.target.files;
+                // Copy the FileList before clearing the input: `event.target.files`
+                // is live, so resetting the value first would empty it.
+                const files = Array.from(event.target.files ?? []);
                 event.target.value = "";
                 void handleFiles(files);
               }}
