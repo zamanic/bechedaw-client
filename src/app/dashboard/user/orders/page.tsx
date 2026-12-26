@@ -64,7 +64,6 @@ async function OrdersList({ searchParams }: { searchParams: Promise<RawSearchPar
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Buyer dashboard"
         title="My orders."
         description="Every purchase you have made, with its payment status and delivery timeline. Filter by status, then open an order to pay, confirm delivery or leave a review."
         action={

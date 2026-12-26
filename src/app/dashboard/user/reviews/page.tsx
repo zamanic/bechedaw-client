@@ -48,7 +48,6 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<RawSearchPa
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Buyer dashboard"
         title="Your reviews."
         description="One review per delivered order — this is where they live. Deleting a review removes it from the listing straight away and cannot be undone."
       />

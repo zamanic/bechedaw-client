@@ -4,20 +4,22 @@
 
 This repository is the **client** — Next.js 16 (App Router, TypeScript, `src/`). The Express API lives in the companion repo **bechedaw-server**.
 
-- **Live URL:** `<add the deployed client URL here after deploying>` — deployment is deliberately left to the end, so this is a placeholder, not a link.
+- **Live URL (reference site):** https://bechedaw.vercel.app/
+- **Local URL:** http://localhost:3000 (API at http://localhost:8000) — when you deploy your fork to Vercel, replace the Live URL line with your deployed origin.
+- **GitHub repositories:** Client https://github.com/zamanic/bechedaw-client · Server https://github.com/zamanic/bechedaw-server
 - **API base URL:** `http://localhost:8000` locally, via `NEXT_PUBLIC_API_URL` (never hard-coded).
 
 ---
 
 ## Feature highlights
 
-1. **Animated public storefront** — a Framer Motion `AnimatePresence` hero that cross-fades between full-bleed slides, a featured-listing grid fetched with `limit(6)`, a category rail, a “How it works” band and a testimonial section. Every section is composed from one motion vocabulary (`src/lib/motion/variants.ts`) and one design-token set, with a `useReducedMotion` path that renders the final state instead of animating.
+1. **Animated public storefront** — a live-parity hero card (`/market-hero.png`, primary `Start selling` CTA and secondary `Explore listings` CTA), four dynamically fetched featured listings showing image, title, short description, price, category, condition badge, location and `View Details` button, an interactive category grid, a four-step “How Bechedaw.com Works” band, five `Why Choose Bechedaw.com` benefits (Verified sellers, Moderated listings, Secure payments, Community reviews, AI shopping assistant), DB-backed testimonials and a selling CTA. Animations use Framer Motion with a `useReducedMotion` path.
 2. **Server-side discovery** — `/listings` search, category, price, condition and location filters plus sort and pagination all execute in MongoDB and live in the URL, so any result set is shareable and survives a reload (`page=2` returns different rows). `/listings/[id]` shows the gallery, specs, seller card, reviews and a Buy Now action.
 3. **BetterAuth + JWT-by-JWKS auth with three roles** — email/password and Google sign-in. The Express API never sees a shared secret: it verifies the BetterAuth-issued JWT against the client’s `/api/auth/jwks`. `proxy.ts` (the Next 16 proxy convention) plus per-role server guards gate the private routes, sending anonymous visitors to `/sign-in?redirectTo=…` and cross-role access to `/unauthorized`.
 4. **Seller lifecycle** — an approved-seller application flow (`/become-a-seller`), a seller dashboard with its own analytics, listing create/edit (any edit re-enters moderation), and a public storefront at `/sellers/[id]` that any visitor can browse.
 5. **Order pipeline and payments through one adapter** — orders move `pending → confirmed → shipped → delivered` (or `cancelled` / `refunded`) with every transition enforced on the server. Checkout runs through Stripe **or** SSLCommerz depending on the server’s `PAYMENT_PROVIDER`; the client UI never branches on the provider, and the amount is always read from the stored order.
 6. **Admin console with real charts** — one `$facet` aggregation on the API feeds the dashboard, rendered with Recharts from API data only. Moderation covers sellers, listings, every order, every transaction, reviews and users (never your own account).
-7. **Three dashboards, four challenges** — the user, seller and admin trees each render their own analytics; the floating **Bechedaw Assistant** answers from a grounded MongoDB query and never invents listings; search/filter/sort/pagination and JWT+JWKS+RBAC are the other two.
+7. **Three dashboards, four challenges** — the user, seller and admin trees each render MongoDB-aggregation analytics; the floating **Bechedaw Assistant** (`/api/chat` Next.js backend route, `GEMINI_API_KEY` server-only) is grounded on real active listings fetched from Express/MongoDB plus verified platform FAQs and returns clickable listing recommendations without inventing listings; advanced backend search/filter/sort/pagination and JWT-by-JWKS + RBAC cover the other challenges.
 8. **Craft floor** — light/dark theme toggle, skeleton loaders, empty states with CTAs, a custom 404 with “Return to Home”, an error boundary, equal-height card grids, `aspect-[4/3]` gallery images, toast feedback via Sonner (never `alert()`), and full mobile/tablet/desktop responsiveness.
 
 ---
@@ -57,10 +59,10 @@ src/
 │  ├─ about/ · contact/ · terms/ · sell/ · become-a-seller/
 │  ├─ sign-in/ · sign-up/ · unauthorized/
 │  ├─ dashboard/
-│  │  ├─ user/                      # overview · orders · wishlist · reviews · become-seller
-│  │  ├─ seller/                    # overview · listings (+ create/edit) · sales · purchases · status
-│  │  ├─ admin/                     # overview · categories · listings · orders · reviews · sellers · users · transactions
-│  │  └─ profile/
+│  │  ├─ user/                      # overview · orders · payments · wishlist · reviews · become-seller · profile
+│  │  ├─ seller/                    # overview · listings (+ create/edit) · sales · purchases · profile · status
+│  │  ├─ admin/                     # overview · categories · listings · orders · reviews · sellers · users (+ [id]) · transactions
+│  │  └─ profile/                   # shared profile (also mounted at user/profile and seller/profile)
 │  ├─ api/auth/[...all]/route.ts    # BetterAuth handler (also serves /api/auth/jwks)
 │  ├─ error.tsx · not-found.tsx
 │  └─ layout.tsx · globals.css      # design tokens (light + dark)
@@ -197,7 +199,7 @@ Sign in with each to see the matching dashboard. The seed also includes two more
 
 ## Additional features (beyond Assignment-10)
 
-Everything below is **extra work that is not part of the Assignment-10 specification**. The graded requirements are all implemented as well; these are additions built to make the marketplace feel like a real product.
+Optional / extra features below go beyond the core pages (most are listed in Assignment-10's optional requirements: real-time messaging, wishlist, PDF receipts, featured listings and email notifications). The graded requirements are all implemented as well; these are additions built to make the marketplace feel like a real product.
 
 - **Dual payment adapter** — the assignment called for one gateway; this ships **both Stripe and SSLCommerz** behind a single server-side adapter (`lib/paymentProvider.js`), switchable by the `PAYMENT_PROVIDER` env var. The client never branches on the provider.
 - **PDF receipts** — a branded BDT receipt PDF (`pdfkit`) is generated and download-able for every paid order.

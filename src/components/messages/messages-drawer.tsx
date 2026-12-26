@@ -198,13 +198,13 @@ export function MessagesDrawer({ className }: { className?: string }) {
             type="button"
             aria-label={unread > 0 ? `Messages, ${unread} unread` : "Messages"}
             className={cn(
-              "relative grid size-9 place-items-center rounded-full text-nav-label transition-colors hover:bg-white/10 hover:text-nav-label-active",
+              "relative grid size-9 place-items-center rounded-full text-slate-700 transition-colors hover:bg-emerald-50/70 hover:text-emerald",
               className
             )}
           >
             <MessageSquare className="size-4.5" aria-hidden />
             {unread > 0 ? (
-              <span className="absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-amber px-1 text-[10px] font-bold leading-none text-[#1a1204] tabular-nums">
+              <span className="absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-amber px-1 text-[10px] font-bold leading-none text-on-amber tabular-nums">
                 {unread > 9 ? "9+" : unread}
               </span>
             ) : null}

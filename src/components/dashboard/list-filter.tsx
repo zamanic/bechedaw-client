@@ -168,3 +168,35 @@ export function FilterPendingHint({ pending }: { pending: boolean }) {
     </p>
   );
 }
+
+/** Native date picker bound to one URL query param (e.g. dateFrom / dateTo). */
+export function DashboardDateFilter({
+  param,
+  value,
+  label,
+  className,
+}: {
+  param: string;
+  value: string;
+  label: string;
+  className?: string;
+}) {
+  const { write, isPending } = useParamWriter();
+  const id = `dash-date-${param}`;
+
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <Label htmlFor={id} className="flex items-center gap-2 text-xs text-muted-foreground">
+        {label}
+        {isPending ? <Spinner className="size-3" /> : null}
+      </Label>
+      <Input
+        id={id}
+        type="date"
+        value={value}
+        onChange={(event) => write({ [param]: event.target.value })}
+        className="bg-card"
+      />
+    </div>
+  );
+}

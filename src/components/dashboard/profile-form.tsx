@@ -24,7 +24,8 @@ import {
 import { initials, type Me } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const URL_PATTERN = /^https?:\/\//i;
+// Uploads resolve to an ImgBB https URL; seeded avatars are served from /images/.
+const URL_PATTERN = /^(https?:\/\/|\/images\/)/i;
 
 interface Errors {
   name?: string;

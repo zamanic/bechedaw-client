@@ -1,70 +1,50 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-
-import { fadeUpLarge, viewportOnce } from "@/lib/motion/variants";
 import { cn } from "@/lib/utils";
 
 /**
  * The one scroll-reveal wrapper used across the Bechedaw storefront.
  *
- * `prefers-reduced-motion` renders the visible state outright instead of
- * animating into it — nothing may ever be left stuck at `opacity: 0`.
+ * Reveal is a pure CSS entrance scoped under `html.js`: the content paints
+ * fully visible, and the entrance animation only runs once JavaScript (and
+ * the `js` class) is present. With no runtime it stays fully visible; under
+ * reduced motion the animation is forced off by the media query in `base.css`.
  */
 export function Reveal({
   children,
   className,
-  variants = fadeUpLarge,
+  delay = 0,
 }: {
   children: ReactNode;
   className?: string;
-  variants?: Variants;
+  delay?: 0 | 1 | 2 | 3;
 }) {
-  const reduce = useReducedMotion();
-
-  if (reduce) return <div className={className}>{children}</div>;
-
   return (
-    <motion.div
-      className={className}
-      variants={variants}
-      initial="hidden"
-      whileInView="show"
-      viewport={viewportOnce}
-    >
+    <div className={cn("reveal", delay ? `reveal-delay-${delay}` : null, className)}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
-/** Consistent section header: eyebrow, headline, sub-copy and an optional action. */
+/**
+ * Consistent section heading: a title, an optional description and an
+ * optional action. No eyebrow — the heading carries the section's job.
+ */
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   action,
   className,
 }: {
-  eyebrow: string;
   title: string;
   description?: string;
   action?: ReactNode;
   className?: string;
 }) {
   return (
-    <Reveal
-      className={cn(
-        "flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between",
-        className
-      )}
-    >
+    <Reveal className={cn("flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between", className)}>
       <div className="max-w-2xl">
-        <p className="bc-eyebrow">{eyebrow}</p>
-        <h2 className="bc-h2 mt-3 font-bold text-ink">{title}</h2>
-        {description ? (
-          <p className="bc-body mt-4 text-muted-foreground">{description}</p>
-        ) : null}
+        <h2 className="bc-h2 font-bold text-ink">{title}</h2>
+        {description ? <p className="bc-body mt-4 text-muted-foreground">{description}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </Reveal>

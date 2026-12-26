@@ -1,49 +1,31 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 
-import { AuthShell } from "@/components/auth/auth-shell";
-import { SignInForm } from "@/components/auth/sign-in-form";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getCurrentUser } from "@/lib/auth-server";
-import { dashboardPathFor } from "@/lib/nav";
+type RawSearchParams = Record<string, string | string[] | undefined>;
 
-export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to Bechedaw to shop listings, track orders and pay securely.",
-};
-
-function FormSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-  );
+async function SignInRedirectInner({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}): Promise<ReactNode> {
+  const params = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") qs.set(key, value);
+  }
+  const suffix = qs.toString();
+  redirect(`/login${suffix ? `?${suffix}` : ""}`);
 }
 
-export default function SignInPage() {
+/** Canonical login route is `/login` (live parity); keep `/sign-in` working. */
+export default function SignInRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
   return (
-    <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to track your orders, payments and saved listings."
-      switchText="New to Bechedaw?"
-      switchLabel="Create an account"
-      switchHref="/sign-up"
-    >
-      <Suspense fallback={<FormSkeleton />}>
-        <SignInGate />
-      </Suspense>
-    </AuthShell>
+    <Suspense fallback={null}>
+      <SignInRedirectInner searchParams={searchParams} />
+    </Suspense>
   );
-}
-
-/** Session read lives behind the boundary so the shell can prerender. */
-async function SignInGate() {
-  // Already signed in? Go straight to the right dashboard.
-  const user = await getCurrentUser();
-  if (user) redirect(dashboardPathFor(user.role));
-
-  return <SignInForm />;
 }

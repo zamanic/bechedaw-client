@@ -54,7 +54,6 @@ async function ProfileView() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader
-        eyebrow="Account settings"
         title="Your Bechedaw profile."
         description="Your display name, photo and delivery address. Sellers also edit the storefront details buyers see on every listing."
       />

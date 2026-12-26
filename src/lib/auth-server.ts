@@ -32,6 +32,13 @@ export async function getServerSession() {
   }
 }
 
+/** Docx Google Doc helper — the raw Better Auth session for the current request. */
+export async function getUserSession() {
+  await connection();
+  await ensureMongoConnected();
+  return auth.api.getSession({ headers: await headers() });
+}
+
 /** A fresh JWT for the Express API, or null when signed out. */
 export async function getServerJwtToken(): Promise<string | null> {
   await connection();

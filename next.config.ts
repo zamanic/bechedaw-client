@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Default stays `.next`; BECH_DIST_DIR lets CI run an isolated build alongside dev.
+  distDir: process.env.BECH_DIST_DIR || ".next",
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

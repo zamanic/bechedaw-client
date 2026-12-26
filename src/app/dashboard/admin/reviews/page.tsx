@@ -48,7 +48,6 @@ async function ReviewsList({ searchParams }: { searchParams: Promise<RawSearchPa
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · Community"
         title="Reviews."
         description="Every rating a delivered order has produced. Moderating a review here removes it from the listing page and from the seller's average — the buyer is not notified."
       />

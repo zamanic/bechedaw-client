@@ -1,12 +1,13 @@
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 
 /**
  * BetterAuth server instance — the single source of identity for Bechedaw.
  *
- *  • users live in BetterAuth's `user` collection (collection name: `user`)
+ *  • users live in BetterAuth's `users` collection (`modelName: "users"`, spec name)
  *  • our extra profile fields ride along as `additionalFields`
  *  • the `jwt()` plugin exposes `/api/auth/jwks`, which the Express server
  *    fetches to verify bearer tokens — no shared secret between the tiers.
@@ -87,10 +88,15 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.BETTER_AUTH_GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.BETTER_AUTH_GOOGLE_SECRET ?? "",
+      // Explicit default role for Google sign-ins (the Google Doc helper uses
+      // mapProfileToUser with the course's role set; Bechedaw uses user/seller/admin).
+      mapProfileToUser: () => ({ role: "user" }),
     },
   },
 
   user: {
+    // Assignment 10 Data Design names this MongoDB collection `users`.
+    modelName: "users",
     additionalFields: {
       role: { type: "string", required: false, defaultValue: "user", input: true },
       sellerStatus: { type: "string", required: false, defaultValue: null },
@@ -120,11 +126,47 @@ export const auth = betterAuth({
     }),
   ],
 
+  hooks: {
+    // Assignment 10 §Auth: password complexity is enforced on the server too,
+    // not only by the registration form (min 6, >=1 uppercase, >=1 lowercase).
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-up/email") return;
+      const body = ctx.body as { password?: unknown } | undefined;
+      const password = typeof body?.password === "string" ? body.password : "";
+      if (
+        password.length < 6 ||
+        !/[A-Z]/.test(password) ||
+        !/[a-z]/.test(password)
+      ) {
+        throw new APIError("BAD_REQUEST", {
+          message:
+            "Password must be at least 6 characters and include at least one uppercase and one lowercase letter.",
+        });
+      }
+    }),
+  },
+
   /**
    * Server-side role clamp. Whatever the sign-up form sends, an account can
    * only ever be created as `user` (buyer) or `seller` — never `admin`.
    */
   databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          // Live parity: banned accounts cannot start a new session at all.
+          const rawId = String(session.userId ?? "");
+          const query = /^[0-9a-fA-F]{24}$/.test(rawId)
+            ? { _id: new ObjectId(rawId) }
+            : { id: rawId };
+          const userDoc = await db.collection("users").findOne(query);
+          if (userDoc?.isBanned) {
+            throw new APIError("FORBIDDEN", { message: "Your account is banned." });
+          }
+          return { data: session };
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => {
@@ -133,7 +175,17 @@ export const auth = betterAuth({
             ? (requested as SignupRole)
             : "user";
           const sellerStatus = role === "seller" ? "pending" : null;
-          return { data: { ...user, role, sellerStatus } };
+          const image = (user as { image?: string | null }).image;
+          const profileImage =
+            (user as { profileImage?: string | null }).profileImage || image || undefined;
+          return {
+            data: {
+              ...user,
+              role,
+              sellerStatus,
+              ...(profileImage ? { profileImage } : {}),
+            },
+          };
         },
       },
     },

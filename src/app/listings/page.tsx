@@ -34,14 +34,11 @@ export default function ListingsPage({ searchParams }: ListingsPageProps) {
   return (
     <div className="bc-shell bc-section">
       <header className="max-w-3xl">
-        <p className="bc-eyebrow">Browse listings</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">
-          Every item on Bechedaw, in one honest index.
+        <h1 className="bc-h1 font-bold text-ink">
+          Every listing, checked by a human.
         </h1>
         <p className="bc-body mt-4 text-muted-foreground">
-          Each listing below was checked by our moderators before it went live.
-          Search by name, then narrow by category, condition, city and price — the
-          results are queried, sorted and paged straight from the database.
+          Search by name, category, condition, city and price. Results are queried, sorted and paged straight from the database.
         </p>
       </header>
 

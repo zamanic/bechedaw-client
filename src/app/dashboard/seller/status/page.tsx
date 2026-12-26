@@ -64,7 +64,6 @@ async function StatusView() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader
-        eyebrow="Seller verification"
         title={titleFor(application)}
         description={descriptionFor(application)}
         action={
@@ -129,7 +128,7 @@ async function StatusView() {
             </dl>
 
             <div className="mt-4">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 What you told us
               </p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink">
@@ -227,7 +226,7 @@ function StatusIcon({ status }: { status: ApplicationStatus }) {
 function Detail({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="rounded-xl bg-secondary/60 px-4 py-3 ring-1 ring-foreground/5">
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
       <dd
         className={cn(
           "mt-1 truncate text-ink",

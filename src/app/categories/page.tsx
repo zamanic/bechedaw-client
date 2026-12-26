@@ -28,8 +28,7 @@ export default function CategoriesPage() {
   return (
     <div className="bc-shell bc-section">
       <header className="max-w-3xl">
-        <p className="bc-eyebrow">Shop by category</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">
+        <h1 className="bc-h1 font-bold text-ink">
           Six categories. Every listing checked before it appears.
         </h1>
         <p className="bc-body mt-4 text-muted-foreground">

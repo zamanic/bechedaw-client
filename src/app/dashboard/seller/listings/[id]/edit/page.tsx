@@ -75,7 +75,6 @@ async function EditListing({ params }: { params: Promise<{ id: string }> }) {
         <BackToListings />
 
         <DashboardPageHeader
-          eyebrow="Edit listing"
           title={listing.title}
           description="Saving sends the listing back through moderation: an administrator approves it again before buyers can see it."
           action={<ListingStatusBadge status={listing.status} />}

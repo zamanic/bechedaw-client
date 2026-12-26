@@ -67,7 +67,6 @@ async function CreateListing() {
         </Link>
 
         <DashboardPageHeader
-          eyebrow="New listing"
           title="Describe the item."
           description="Everything a buyer needs to decide is on this page. Save it and it joins the moderation queue — you are notified the moment it is approved or sent back."
         />

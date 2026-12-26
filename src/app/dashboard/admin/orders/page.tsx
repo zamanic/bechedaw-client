@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Receipt } from "lucide-react";
 
-import { DashboardSelectFilter } from "@/components/dashboard/list-filter";
+import { AdminRefundButton } from "@/components/dashboard/admin-order-actions";
+import {
+  DashboardDateFilter,
+  DashboardSearchFilter,
+  DashboardSelectFilter,
+} from "@/components/dashboard/list-filter";
 import { DashboardPageHeader } from "@/components/dashboard/page-header";
 import { DashboardPagination } from "@/components/dashboard/pagination";
 import { EmptyState } from "@/components/empty-state";
@@ -55,36 +61,59 @@ async function AllOrders({ searchParams }: { searchParams: Promise<RawSearchPara
   await requireAdmin();
 
   const params = await searchParams;
+  const q = firstParam(params.q);
   const status = firstParam(params.status);
   const paymentStatus = firstParam(params.paymentStatus);
+  const dateFrom = firstParam(params.dateFrom);
+  const dateTo = firstParam(params.dateTo);
+  const sellerId = firstParam(params.sellerId);
   const page = pageParam(params.page);
 
   const result = await serverFetch<Paginated<AdminOrderRow>>(
-    `/api/admin/orders?${queryString({ status, paymentStatus, page, pageSize: PAGE_SIZE })}`,
+    `/api/admin/orders?${queryString({
+      q,
+      status,
+      paymentStatus,
+      dateFrom,
+      dateTo,
+      sellerId,
+      page,
+      pageSize: PAGE_SIZE,
+    })}`,
     { auth: true }
   );
 
   const orders = result?.data ?? [];
   const pagination = result?.pagination ?? null;
-  const filtered = Boolean(status || paymentStatus);
-  const basePath = `/dashboard/admin/orders?${queryString({ status, paymentStatus })}`;
+  const filtered = Boolean(q || status || paymentStatus || dateFrom || dateTo || sellerId);
+  const basePath = `/dashboard/admin/orders?${queryString({
+    q,
+    status,
+    paymentStatus,
+    dateFrom,
+    dateTo,
+    sellerId,
+  })}`;
 
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · Operations"
         title="Every order."
         description="Both sides of every transaction, newest first. Status follows the fulfilment chain; the payment column is written by the gateway webhook."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <DashboardSearchFilter
+          value={q}
+          placeholder="Order ID, buyer or seller"
+          label="Search orders"
+        />
         <DashboardSelectFilter
           param="status"
           value={status}
           options={STATUS_OPTIONS}
           allLabel="All order statuses"
           label="Fulfilment"
-          className="sm:w-64"
         />
         <DashboardSelectFilter
           param="paymentStatus"
@@ -92,8 +121,9 @@ async function AllOrders({ searchParams }: { searchParams: Promise<RawSearchPara
           options={PAYMENT_OPTIONS}
           allLabel="Any payment state"
           label="Payment"
-          className="sm:w-64"
         />
+        <DashboardDateFilter param="dateFrom" value={dateFrom} label="From date" />
+        <DashboardDateFilter param="dateTo" value={dateTo} label="To date" />
       </div>
 
       {!result ? (
@@ -138,9 +168,20 @@ async function AllOrders({ searchParams }: { searchParams: Promise<RawSearchPara
                 </p>
               </div>
 
-              <span className="font-heading font-semibold text-ink tabular-nums sm:shrink-0">
-                {formatBDT(order.amount)}
-              </span>
+              <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
+                <span className="font-heading font-semibold text-ink tabular-nums">
+                  {formatBDT(order.amount)}
+                </span>
+                <Link
+                  href={`/orders/${order.id}`}
+                  className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs font-semibold text-ink hover:bg-muted"
+                >
+                  View details
+                </Link>
+                {order.paymentStatus === "paid" ? (
+                  <AdminRefundButton orderId={order.id} />
+                ) : null}
+              </div>
             </li>
           ))}
         </ul>

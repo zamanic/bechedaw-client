@@ -8,13 +8,16 @@ import {
   OrderStatusDonut,
   TrendArea,
 } from "@/components/charts/overview-charts";
+import { SellerTabView } from "@/components/dashboard/dashboard-tab-views";
 import { DashboardPageHeader } from "@/components/dashboard/page-header";
 import { StatGrid, type StatItem } from "@/components/dashboard/stat-card";
 import { StaggerGrid } from "@/components/dashboard/stagger-grid";
 import { EmptyState } from "@/components/empty-state";
 import { ListingStatusBadge, OrderStatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
-import { requireApprovedSeller } from "@/lib/guards";
+import { redirect } from "next/navigation";
+import { requireApprovedSeller, requireUser } from "@/lib/guards";
+import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { serverFetch } from "@/lib/server-api";
 import {
   formatBDT,
@@ -37,7 +40,7 @@ export const metadata: Metadata = {
  * page — `requireApprovedSeller` redirects them to their verification page —
  * and the Express API enforces the same rule on every number below.
  */
-export default function SellerDashboardPage() {
+function SellerOverviewTab() {
   return (
     <Suspense fallback={<SellerOverviewSkeleton />}>
       <SellerOverview />
@@ -77,11 +80,11 @@ async function SellerOverview() {
       tone: "amber",
     },
     {
-      icon: "views",
-      label: "Total views",
-      value: (totals?.totalViews ?? 0).toLocaleString("en-US"),
-      hint: "Every time a buyer opens one of your listings.",
-      tone: "sky",
+      icon: "trust",
+      label: "Sold",
+      value: (totals?.listingsSold ?? 0).toLocaleString("en-US"),
+      hint: "Listings marked sold after completed orders.",
+      tone: "emerald",
     },
     {
       icon: "orders",
@@ -91,8 +94,16 @@ async function SellerOverview() {
       href: "/dashboard/seller/sales",
     },
     {
+      icon: "pending",
+      label: "Pending shipments",
+      value: (totals?.pendingShipments ?? 0).toLocaleString("en-US"),
+      hint: "Confirmed, paid orders waiting to be shipped.",
+      tone: "amber",
+      href: "/dashboard/seller/sales",
+    },
+    {
       icon: "revenue",
-      label: "Revenue",
+      label: "Sales revenue",
       value: formatBDT(totals?.revenue ?? 0),
       hint: "Paid orders only — nothing pending is counted.",
       tone: "amber",
@@ -104,13 +115,6 @@ async function SellerOverview() {
       hint: `Across ${(totals?.reviewCount ?? 0).toLocaleString("en-US")} review(s).`,
       tone: "violet",
     },
-    {
-      icon: "reviews",
-      label: "Reviews received",
-      value: (totals?.reviewCount ?? 0).toLocaleString("en-US"),
-      hint: "A buyer can review once, after a delivered order.",
-      tone: "violet",
-    },
   ];
 
   const recentListings = listings?.data ?? [];
@@ -119,9 +123,8 @@ async function SellerOverview() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader
-        eyebrow="Seller dashboard"
-        title="Your storefront at a glance."
-        description="Views, orders and revenue, aggregated in MongoDB. Prices and statuses are owned by the server, so these figures are the same numbers an administrator sees."
+        title="Your little corner of the marketplace."
+        description="Views, orders and revenue from your Bechedaw shop, aggregated live in MongoDB."
         action={
           <div className="flex flex-wrap gap-3">
             <Link
@@ -388,5 +391,41 @@ function SellerOverviewSkeleton() {
         <div className="bc-shimmer h-72 rounded-2xl bg-muted" />
       </div>
     </div>
+  );
+}
+
+export default function SellerDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  return (
+    <Suspense fallback={<SellerOverviewSkeleton />}>
+      <SellerShell searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SellerShell({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const user = await requireUser("/dashboard/seller");
+  if (user.role === "admin") redirect("/dashboard/admin");
+  if (user.role !== "seller") redirect("/dashboard/user");
+
+  const params = await searchParams;
+  const tab = firstParam(params.tab) || "overview";
+
+  // Pending/rejected sellers render the awaiting-approval state — never mount
+  // overview content that calls requireApprovedSeller (which would redirect).
+  const overview =
+    user.sellerStatus === "approved" ? <SellerOverviewTab /> : null;
+
+  return (
+    <SellerTabView
+      tab={tab}
+      params={params}
+      overview={overview}
+      sellerStatus={user.sellerStatus}
+      userName={user.name}
+    />
   );
 }

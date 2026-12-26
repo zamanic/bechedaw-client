@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ArrowRight, Compass, Heart, Search, Store } from "lucide-react";
 
 import { OrderStatusDonut, TrendArea } from "@/components/charts/overview-charts";
+import { UserTabView } from "@/components/dashboard/dashboard-tab-views";
 import { DashboardPageHeader } from "@/components/dashboard/page-header";
 import { StatGrid, type StatItem } from "@/components/dashboard/stat-card";
 import { StaggerGrid } from "@/components/dashboard/stagger-grid";
@@ -11,6 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/guards";
+import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { serverFetch } from "@/lib/server-api";
 import {
   formatBDT,
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
  * aggregation pipeline in the Express API (`GET /api/analytics/user`) — the
  * page never sums an array in the browser.
  */
-export default function UserDashboardPage() {
+function UserOverviewTab() {
   return (
     <Suspense fallback={<UserOverviewSkeleton />}>
       <UserOverview />
@@ -74,11 +76,11 @@ async function UserOverview() {
     },
     {
       icon: "wishlist",
-      label: "Saved items",
+      label: "Wishlist",
       value: (totals?.wishlistCount ?? 0).toLocaleString("en-US"),
       hint: "We flag a listing when its seller drops the price.",
       tone: "violet",
-      href: "/dashboard/user/wishlist",
+      href: "/dashboard/user?tab=wishlist",
     },
   ];
 
@@ -87,9 +89,8 @@ async function UserOverview() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader
-        eyebrow="Buyer dashboard"
-        title={`Welcome back, ${user.name.split(" ")[0] || "friend"}.`}
-        description="Your orders, your saved items and the reviews you have left — all in one place. Numbers are computed in the database, so what you see is what is stored."
+        title={`Hello, ${user.name.split(" ")[0] || "friend"}.`}
+        description="All your good finds, in one place."
         action={
           <Link href="/listings" className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2")}>
             <Search className="size-4" aria-hidden />
@@ -269,4 +270,23 @@ function UserOverviewSkeleton() {
       </div>
     </div>
   );
+}
+
+export default function UserDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  return (
+    <Suspense fallback={<UserOverviewSkeleton />}>
+      <UserShell searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function UserShell({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  const user = await requireUser("/dashboard/user");
+  const params = await searchParams;
+  const tab = firstParam(params.tab) || "overview";
+  return <UserTabView tab={tab} params={params} overview={<UserOverviewTab />} userName={user.name} />;
 }

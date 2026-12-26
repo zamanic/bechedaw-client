@@ -1,51 +1,31 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 
-import { AuthShell } from "@/components/auth/auth-shell";
-import { SignUpForm } from "@/components/auth/sign-up-form";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getCurrentUser } from "@/lib/auth-server";
-import { dashboardPathFor } from "@/lib/nav";
+type RawSearchParams = Record<string, string | string[] | undefined>;
 
-export const metadata: Metadata = {
-  title: "Create account",
-  description:
-    "Join Bechedaw as a buyer to shop listings, or as a seller to list what you want to sell.",
-};
-
-function FormSkeleton() {
-  return (
-    <div className="space-y-4">
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-24 w-full" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-  );
+async function SignUpRedirectInner({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}): Promise<ReactNode> {
+  const params = await searchParams;
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (typeof value === "string") qs.set(key, value);
+  }
+  const suffix = qs.toString();
+  redirect(`/register${suffix ? `?${suffix}` : ""}`);
 }
 
-export default function SignUpPage() {
+/** Canonical registration route is `/register` (live parity); keep `/sign-up` working. */
+export default function SignUpRedirectPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
   return (
-    <AuthShell
-      title="Create your account"
-      subtitle="Two minutes to set up. Pick the role that matches what you need Bechedaw to do."
-      switchText="Already have an account?"
-      switchLabel="Sign in"
-      switchHref="/sign-in"
-    >
-      <Suspense fallback={<FormSkeleton />}>
-        <SignUpGate />
-      </Suspense>
-    </AuthShell>
+    <Suspense fallback={null}>
+      <SignUpRedirectInner searchParams={searchParams} />
+    </Suspense>
   );
-}
-
-/** Session read lives behind the boundary so the shell can prerender. */
-async function SignUpGate() {
-  const user = await getCurrentUser();
-  if (user) redirect(dashboardPathFor(user.role));
-
-  return <SignUpForm />;
 }

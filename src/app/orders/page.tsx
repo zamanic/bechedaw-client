@@ -66,8 +66,7 @@ async function OrdersList({ searchParams }: { searchParams: Promise<RawSearchPar
   return (
     <div className="space-y-8">
       <header className="border-b border-border/70 pb-6">
-        <p className="bc-eyebrow">Your account</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">My orders.</h1>
+        <h1 className="bc-h1 font-bold text-ink">My orders.</h1>
         <p className="bc-body mt-3 max-w-2xl text-muted-foreground">
           Everything you have bought on Bechedaw, with its payment state and delivery timeline. Open
           an order to pay, confirm delivery or leave a review.

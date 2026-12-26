@@ -62,7 +62,6 @@ async function TransactionsList({ searchParams }: { searchParams: Promise<RawSea
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · Money"
         title="Transactions."
         description="Every gateway record on the platform. These rows are written by the payment webhook, never by the browser — so a paid figure here always matches a paid order."
         action={
@@ -112,7 +111,14 @@ async function TransactionsList({ searchParams }: { searchParams: Promise<RawSea
                   </span>
                 </div>
                 <p className="mt-1.5 truncate font-mono text-xs text-muted-foreground">
-                  {payment.transactionId || "No transaction reference"}
+                  Txn: {payment.transactionId || "No transaction reference"} · Order:{" "}
+                  {payment.orderId}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Buyer: {payment.buyerName || "—"} · Seller: {payment.sellerName || "—"} ·{" "}
+                  <Link href={`/orders/${payment.orderId}`} className="font-semibold text-emerald hover:underline">
+                    View order
+                  </Link>
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {payment.paidAt

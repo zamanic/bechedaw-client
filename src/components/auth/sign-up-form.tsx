@@ -28,13 +28,13 @@ const ROLE_CARDS: {
 }[] = [
   {
     value: "user",
-    label: "Buyer",
+    label: "Buy",
     body: "Shop listings and track every order you place.",
     icon: Pencil,
   },
   {
     value: "seller",
-    label: "Seller",
+    label: "Sell",
     body: "List what you want to sell and reach buyers across Bangladesh.",
     icon: Hammer,
   },
@@ -63,7 +63,8 @@ export function SignUpForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<SignupRole>("user");
+  const [role, setRole] = useState<SignupRole>(searchParams.get("role") === "seller" ? "seller" : "user");
+  const [imageUrl, setImageUrl] = useState("");
   const [pending, setPending] = useState(false);
   const [socialPending, setSocialPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -101,6 +102,7 @@ export function SignUpForm() {
       email: email.trim(),
       password,
       role,
+      image: imageUrl.trim() || undefined,
     });
 
     if (error) {
@@ -194,8 +196,19 @@ export function SignUpForm() {
           </ul>
         </div>
 
+        <div className="space-y-2">
+          <Label htmlFor="imageUrl">Profile image URL (optional)</Label>
+          <Input
+            id="imageUrl"
+            type="url"
+            placeholder="https://example.com/photo.jpg"
+            value={imageUrl}
+            onChange={(event) => setImageUrl(event.target.value)}
+          />
+        </div>
+
         <fieldset className="space-y-2">
-          <legend className="text-sm leading-none font-medium">I&apos;m joining as</legend>
+          <legend className="text-sm leading-none font-medium">I want to</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {ROLE_CARDS.map((card) => {
               const selected = role === card.value;
@@ -255,9 +268,7 @@ export function SignUpForm() {
         <>
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-border" />
-            <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              or
-            </span>
+            <span className="text-xs font-medium text-muted-foreground">or</span>
             <span className="h-px flex-1 bg-border" />
           </div>
 

@@ -92,9 +92,8 @@ async function OrderView({ params }: { params: Promise<{ id: string }> }) {
         <BackToOrders />
 
         <DashboardPageHeader
-          eyebrow={`Order ${orderCode(order.id)}`}
           title={order.listingSnapshot.title ?? "Ordered item"}
-          description={`Placed ${formatDate(order.createdAt)} with ${order.sellerName || "the seller"}.`}
+          description={`Order ${orderCode(order.id)} · Placed ${formatDate(order.createdAt)} with ${order.sellerName || "the seller"}.`}
           action={
             <div className="flex flex-wrap items-center gap-2">
               <OrderStatusBadge status={order.status} />

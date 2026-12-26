@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import Script from "next/script";
 import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 
-import { AssistantWidget } from "@/components/assistant/assistant-widget";
+import Chatbot from "@/components/chatbot/chatbot";
 import { CompareTray } from "@/components/compare/compare-tray";
 import { HashScrollHandler } from "@/components/hash-scroll-handler";
 import { RouteProgress } from "@/components/route-progress";
@@ -35,8 +36,8 @@ const mono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bechedaw | Bangladesh's trusted marketplace",
-    template: "%s | Bechedaw",
+    default: "Bechedaw.com | Good finds, better stories",
+    template: "%s | Bechedaw.com",
   },
   description:
     "Buy and sell electronics, furniture, vehicles, books, fashion and home appliances across Bangladesh. Verified sellers, secure payments and delivery you can track.",
@@ -73,6 +74,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${body.variable} ${display.variable} ${mono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground antialiased">
+        {/* Adds the `js` class before paint; reveal animations are gated on it so
+            no-JS visitors (and the prerendered shell) still see content. */}
+        <Script id="js-class" strategy="beforeInteractive">
+          {`document.documentElement.classList.add('js')`}
+        </Script>
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -99,8 +105,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SiteFooter />
             </div>
           </TooltipProvider>
-          {/* Floats above every route; hides itself when no Gemini key is set. */}
-          <AssistantWidget />
+          {/* Gemini chatbot — mounted once for the whole site. */}
+          <Chatbot />
           {/* Bottom-left shortlist counter; hides itself when the tray is empty. */}
           <CompareTray />
           <Toaster position="top-right" richColors closeButton />

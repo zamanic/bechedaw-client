@@ -40,6 +40,13 @@ const STATUS_OPTIONS = LISTING_STATUSES.map((status) => ({
 
 const FEATURED_OPTIONS = [{ value: "true", label: "Featured only" }];
 const DELETED_OPTIONS = [{ value: "true", label: "Removed only" }];
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "popular", label: "Most viewed" },
+];
 
 export default function AdminListingsPage({
   searchParams,
@@ -61,6 +68,8 @@ async function ModerationQueue({ searchParams }: { searchParams: Promise<RawSear
   const status = firstParam(params.status);
   const featured = firstParam(params.featured);
   const deleted = firstParam(params.deleted);
+  const sort = firstParam(params.sort);
+  const sellerId = firstParam(params.sellerId);
   const page = pageParam(params.page);
 
   // The admin feed is the only endpoint that returns pending and rejected
@@ -71,6 +80,8 @@ async function ModerationQueue({ searchParams }: { searchParams: Promise<RawSear
       status,
       featured,
       deleted,
+      sort,
+      sellerId,
       page,
       pageSize: PAGE_SIZE,
     })}`,
@@ -79,18 +90,17 @@ async function ModerationQueue({ searchParams }: { searchParams: Promise<RawSear
 
   const listings = result?.data ?? [];
   const pagination = result?.pagination ?? null;
-  const filtered = Boolean(q || status || featured || deleted);
-  const basePath = `/dashboard/admin/listings?${queryString({ q, status, featured, deleted })}`;
+  const filtered = Boolean(q || status || featured || deleted || sort || sellerId);
+  const basePath = `/dashboard/admin/listings?${queryString({ q, status, featured, deleted, sort, sellerId })}`;
 
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · Moderation"
         title="Listing moderation."
         description="Everything sellers have posted, whatever its status. Approving a listing publishes it to buyers in the same second; rejecting it sends your reason straight to the seller."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <DashboardSearchFilter
           value={q}
           placeholder="Title, seller or category"
@@ -102,6 +112,13 @@ async function ModerationQueue({ searchParams }: { searchParams: Promise<RawSear
           options={STATUS_OPTIONS}
           allLabel="All statuses"
           label="Listing status"
+        />
+        <DashboardSelectFilter
+          param="sort"
+          value={sort}
+          options={SORT_OPTIONS}
+          allLabel="Newest first"
+          label="Sort listings"
         />
         <DashboardSelectFilter
           param="featured"

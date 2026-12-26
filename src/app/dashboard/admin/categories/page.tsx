@@ -38,7 +38,6 @@ async function CategoryBoard() {
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · Catalogue"
         title="Categories."
         description="The six shelves the marketplace is arranged on. Renaming a category updates its URL; hiding one keeps its listings but removes it from the listing form."
       />

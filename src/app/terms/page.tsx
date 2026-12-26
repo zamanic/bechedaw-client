@@ -110,8 +110,7 @@ export default function TermsPage() {
     <>
       <section className="border-b border-border/70">
         <div className="bc-shell pt-12 pb-10 sm:pt-16">
-          <p className="bc-eyebrow">Terms of use</p>
-          <h1 className="bc-h1 mt-3 max-w-3xl font-bold text-ink">
+          <h1 className="bc-h1 max-w-3xl font-bold text-ink">
             The short version: be honest, or sell somewhere else.
           </h1>
           <p className="bc-body mt-5 max-w-2xl text-muted-foreground">
@@ -124,7 +123,7 @@ export default function TermsPage() {
       <section className="bc-section">
         <div className="bc-shell grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start">
           <nav aria-label="Sections" className="lg:sticky lg:top-24">
-            <p className="bc-eyebrow">On this page</p>
+            <p className="text-xs font-medium text-muted-foreground">On this page</p>
             <ol className="mt-4 space-y-2">
               {TERMS.map((term, index) => (
                 <li key={term.id}>

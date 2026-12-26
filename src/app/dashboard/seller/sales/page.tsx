@@ -58,7 +58,6 @@ async function SalesList({ searchParams }: { searchParams: Promise<RawSearchPara
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Seller dashboard"
         title="My sales."
         description="Every order a buyer has placed for one of your listings. Ship a confirmed, paid order here and the buyer is notified the moment it is on its way."
         action={

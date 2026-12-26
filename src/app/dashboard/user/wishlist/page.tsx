@@ -36,7 +36,6 @@ async function WishlistView() {
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Buyer dashboard"
         title="Your wishlist."
         description={
           items.length === 0
@@ -101,7 +100,7 @@ async function WishlistView() {
 
                   <div className="mt-4 flex items-end justify-between gap-3">
                     <div>
-                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                      <p className="text-[11px] font-medium text-muted-foreground">
                         {item.priceDrop ? "Now" : "Price"}
                       </p>
                       <p className="tnum font-heading text-xl font-bold text-ink">

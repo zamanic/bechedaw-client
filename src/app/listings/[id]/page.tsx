@@ -27,6 +27,7 @@ import {
   type RawSearchParams,
 } from "@/components/listings/listing-query";
 import { WishlistButton } from "@/components/listings/wishlist-button";
+import { ReportListing } from "@/components/listings/report-listing";
 import { CompareButton } from "@/components/compare/compare-button";
 import { ConditionBadge, ListingStatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -188,7 +189,7 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
                 </Link>
               ) : null}
               {listing.isFeatured ? (
-                <Badge className="rounded-full border-0 bg-amber text-[#1a1204]">Featured</Badge>
+                <Badge className="rounded-full border-0 bg-amber text-on-amber">Featured</Badge>
               ) : null}
               {purchasable ? null : <ListingStatusBadge status={listing.status} />}
             </div>
@@ -234,9 +235,7 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
               <dl className="mt-4 grid gap-px overflow-hidden rounded-xl bg-border sm:grid-cols-2">
                 {specs.map(([label, value]) => (
                   <div key={label} className="bg-card p-4">
-                    <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                      {label}
-                    </dt>
+                    <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
                     <dd className="mt-1 font-medium text-ink">{value}</dd>
                   </div>
                 ))}
@@ -286,8 +285,7 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
 
         <aside className="lg:sticky lg:top-24">
           <div className="rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
-            <p className="bc-eyebrow">Asking price</p>
-            <div className="mt-3 flex items-baseline gap-2">
+            <p className="text-xs font-medium text-muted-foreground">Asking price</p>\n            <div className="mt-3 flex items-baseline gap-2">
               <span className="tnum font-heading text-3xl font-bold text-ink">
                 {formatBDT(listing.price)}
               </span>
@@ -316,8 +314,8 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
             <div className="mt-5 space-y-3">
               {purchasable && !isOwner ? (
                 <Link
-                  href={`/checkout?listing=${encodeURIComponent(listing.id)}`}
-                  className={cn(buttonVariants({ size: "lg" }), "w-full")}
+                  href={`/checkout/${encodeURIComponent(listing.id)}`}
+                  className={cn(buttonVariants({ size: "lg" }), "w-full bg-emerald text-white hover:bg-emerald/90")}
                 >
                   Buy now
                 </Link>
@@ -364,6 +362,8 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
               )}
             </div>
 
+            {!isOwner ? <ReportListing listingId={listing.id} signedIn={Boolean(viewer)} /> : null}
+
             <ul className="mt-5 space-y-2.5 border-t border-border pt-5 text-sm text-muted-foreground">
               <TrustRow icon={ShieldCheck} text="Moderated listing, checked before it went live" />
               <TrustRow icon={Truck} text="Delivery arranged directly with the seller" />
@@ -377,8 +377,7 @@ async function ListingDetailView({ params, searchParams }: ListingDetailPageProp
         <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="bc-eyebrow">More in {listing.categoryName}</p>
-              <h2 className="bc-h2 mt-2 font-bold text-ink">You might also like</h2>
+              <h2 className="bc-h2 font-bold text-ink">You might also like</h2>
             </div>
             <Link
               href={`/listings?category=${encodeURIComponent(listing.categorySlug)}`}

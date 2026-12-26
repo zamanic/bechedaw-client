@@ -117,8 +117,7 @@ async function CategoryView({ params }: CategoryPageProps) {
 
       <header className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center">
         <div>
-          <p className="bc-eyebrow">Category</p>
-          <h1 className="bc-h1 mt-3 font-bold text-ink">{category.name}</h1>
+          <h1 className="bc-h1 font-bold text-ink">{category.name}</h1>
           <p className="bc-body mt-4 max-w-2xl text-muted-foreground">
             {category.description ||
               `Every ${category.name.toLowerCase()} listing below passed Bechedaw moderation before it went live.`}
@@ -126,11 +125,11 @@ async function CategoryView({ params }: CategoryPageProps) {
 
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Live listings</dt>
+              <dt className="text-xs font-medium text-muted-foreground">Live listings</dt>
               <dd className="tnum font-heading text-xl font-bold text-ink">{total}</dd>
             </div>
             <div>
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">Buyer protection</dt>
+              <dt className="text-xs font-medium text-muted-foreground">Buyer protection</dt>
               <dd className="text-sm font-semibold text-emerald">Payment held until confirmed</dd>
             </div>
           </dl>

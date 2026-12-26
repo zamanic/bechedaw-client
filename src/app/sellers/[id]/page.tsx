@@ -222,7 +222,7 @@ async function Storefront({ params }: SellerPageProps) {
                         <ConditionBadge condition={listing.condition} className="shadow-sm" />
                       </span>
                       {listing.isFeatured ? (
-                        <span className="absolute right-3 top-3 rounded-full bg-amber px-2.5 py-1 text-[11px] font-semibold text-[#1a1204] shadow-sm">
+                        <span className="absolute right-3 top-3 rounded-full bg-amber px-2.5 py-1 text-[11px] font-semibold text-on-amber shadow-sm">
                           Featured
                         </span>
                       ) : null}
@@ -273,7 +273,7 @@ function StorefrontStat({
 }) {
   return (
     <div className="rounded-xl bg-secondary/50 px-4 py-3 ring-1 ring-foreground/5">
-      <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
+      <dt className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <Icon className="size-3.5" aria-hidden />
         {label}
       </dt>

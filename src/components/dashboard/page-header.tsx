@@ -7,13 +7,11 @@ import { cn } from "@/lib/utils";
  * size or spacing between the three roles.
  */
 export function DashboardPageHeader({
-  eyebrow,
   title,
   description,
   action,
   className,
 }: {
-  eyebrow: string;
   title: string;
   description?: string;
   action?: ReactNode;
@@ -27,8 +25,7 @@ export function DashboardPageHeader({
       )}
     >
       <div className="max-w-2xl">
-        <p className="bc-eyebrow">{eyebrow}</p>
-        <h1 className="bc-h2 mt-2 font-bold text-ink">{title}</h1>
+        <h1 className="bc-h2 font-bold text-ink">{title}</h1>
         {description ? (
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{description}</p>
         ) : null}

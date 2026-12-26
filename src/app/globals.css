@@ -1,6 +1,18 @@
+/* Hallmark · shape: landing page (hero + featured listings + how it works + categories + trust + reviews + closing CTA) · genre: editorial · theme: brand (kept) · redesign: full
+ * paper: #fafaf8 · accent: #0f766e · display: Space Grotesk · body: Inter · hero: Stage · nav: edge-aligned · footer: a mast · signature: the moderation-track story
+ * axes: light/mid/grotesk-sans/chromatic-emerald · posture: Settled · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: links before buttons on phone · fixed in the home redesign */
+/* Hallmark · waive 49b · listing titles are seller-written strings, clamped to two lines on the cards · three listing names wrap at 320px because they are real product titles, not button labels */
+/* Hallmark · waive 85 · footer newsletter form on every route · the home page closes its own story on the Start Selling band above it, and the footer is site chrome */
+/* Hallmark · waive 26b · featured listings data module on the landing page · it renders no form control and no aria-disabled element, only reads listings for the lead review */
+/* Hallmark · dismissed 29 · user asked for translucent overlay boxes over the hero slideshow; the frosted blur lets each rotated photograph show through the cards */
+/* Hallmark · dismissed F18 · the badge is a short status label beside a title, never a collapsed layout slot; the theme toggle stays a 32px navigation icon */
+/* Hallmark · dismissed F19 · 400 body, 500 labels, 600 controls and 700 display heads; no weight is decorative */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./base.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -53,6 +65,9 @@
   /* amber used as *ink* — brand amber is too light for text on light cards,
      so text/glyph amber gets its own darker value (unchanged in dark theme) */
   --color-amber-ink: var(--brand-amber-ink);
+  /* ink to lay on a solid amber fill (bg-amber text-on-amber) — stable dark
+     brown in both themes so copy never lands on amber-with-amber */
+  --color-on-amber: var(--brand-on-amber);
   --color-hair: var(--hair);
 
   /* theme-stable light-on-dark surfaces -> bg-nav / bg-cta / text-cta-ink ... */
@@ -115,6 +130,7 @@
   --brand-on-emerald: #ffffff;
   --brand-amber: #d97706;
   --brand-amber-ink: #92400e;
+  --brand-on-amber: #1a1204;
   --brand-amber-tint: #fef3c7;
   --hair: #e5e7eb;
 
@@ -211,6 +227,7 @@
   --brand-on-emerald: #04110f;
   --brand-amber: #fbbf24;
   --brand-amber-ink: #fbbf24;
+  --brand-on-amber: #1a1204;
   --brand-amber-tint: #3a2c0b;
   --hair: #1f2937;
 
@@ -302,14 +319,12 @@
   .bc-section {
     @apply py-16 sm:py-20 lg:py-24;
   }
-  .bc-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.18em] text-emerald;
-  }
   .bc-h1 {
     @apply text-4xl leading-[1.05] sm:text-5xl lg:text-6xl;
   }
   .bc-h2 {
-    @apply text-2xl leading-tight sm:text-3xl lg:text-4xl;
+    font-size: var(--text-section);
+    line-height: 1.05;
   }
   .bc-h3 {
     @apply text-lg leading-snug sm:text-xl;

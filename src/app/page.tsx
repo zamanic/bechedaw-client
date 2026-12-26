@@ -16,68 +16,59 @@ import {
   PopularCategories,
   WhyChooseUs,
 } from "@/components/home/landing-sections";
-import { SectionHeading } from "@/components/home/reveal";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  /* Absolute: the landing page is the brand's front door, so its tab title is
-     the full strap line rather than "… | Bechedaw". */
-  title: { absolute: "Bechedaw | Bangladesh's trusted marketplace" },
+  title: { absolute: "Bechedaw.com | Good finds, better stories" },
   description:
-    "Bechedaw is a moderated marketplace for Bangladesh — verified sellers, listings checked before they go live, secure card and bKash payments, and buyer reviews you can rely on.",
+    "A little pre-loved, a lot to love. Discover unique second-hand finds and sell with your community on Bechedaw, Bangladesh's community marketplace.",
 };
 
-/**
- * Landing page.
- *
- * Order: the Framer Motion hero slider → six featured listings streamed from the
- * API → the four-step story → category tiles → trust section → real buyer
- * reviews → the closing call to action. The two data-dependent bands sit behind
- * `<Suspense>` so `cacheComponents: true` can prerender the page shell while the
- * database reads stream in.
- */
+/** Live-parity landing page section order and copy, backed by local API data. */
 export default function Home() {
   return (
     <>
       <Hero />
 
-      <div className="relative z-10 bg-background">
-        <section id="featured" className="bc-section scroll-mt-24">
-          <div className="bc-shell">
-            <SectionHeading
-              eyebrow="Featured this week"
-              title="Popular listings, freshly moderated."
-              description="Each item below cleared Bechedaw's moderation queue before it went live — a real seller, a checked condition, and a price you can trust."
-              action={
-                <Link
-                  href="/listings"
-                  className={cn(buttonVariants({ variant: "outline" }), "gap-2")}
-                >
-                  Browse all listings
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              }
-            />
-
-            <div className="mt-10">
-              <Suspense fallback={<FeaturedListingsSkeleton />}>
-                <FeaturedListings />
-              </Suspense>
+      <section id="featured" className="scroll-mt-24 py-16 lg:py-20">
+        <div className="bc-shell">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-semibold tracking-[0.18em] text-emerald uppercase">
+                A few of our favorites
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                Featured finds
+              </h2>
             </div>
+            <Link
+              href="/browse"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald hover:underline"
+            >
+              View all finds
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
-        </section>
 
-        <HowItWorks />
+          <div className="mt-10">
+            <Suspense fallback={<FeaturedListingsSkeleton />}>
+              <FeaturedListings />
+            </Suspense>
+          </div>
+        </div>
+      </section>
+
+      <Suspense fallback={<div className="bc-shell py-16"><div className="bc-shimmer h-64 rounded-3xl bg-muted" /></div>}>
         <PopularCategories />
-        <WhyChooseUs />
+      </Suspense>
 
-        <Suspense fallback={<HomeTestimonialsSkeleton />}>
-          <HomeTestimonials />
-        </Suspense>
+      <HowItWorks />
+      <WhyChooseUs />
 
-        <ClosingCta />
-      </div>
+      <Suspense fallback={<HomeTestimonialsSkeleton />}>
+        <HomeTestimonials />
+      </Suspense>
+
+      <ClosingCta />
     </>
   );
 }

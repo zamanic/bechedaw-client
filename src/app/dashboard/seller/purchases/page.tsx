@@ -63,7 +63,6 @@ async function PurchasesList({ searchParams }: { searchParams: Promise<RawSearch
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Seller dashboard"
         title="My purchases."
         description="Items you have bought from other sellers, exactly as the buyer dashboard shows them — open an order to pay, confirm delivery or leave a review."
         action={

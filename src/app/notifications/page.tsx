@@ -66,8 +66,7 @@ async function NotificationsView({ searchParams }: { searchParams: Promise<RawSe
   return (
     <div className="space-y-8">
       <header className="border-b border-border/70 pb-6">
-        <p className="bc-eyebrow">Your account</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">Notifications.</h1>
+        <h1 className="bc-h1 font-bold text-ink">Notifications.</h1>
         <p className="bc-body mt-3 max-w-2xl text-muted-foreground">
           Order updates, moderation decisions on your listings, seller-application results and price
           drops on your wishlist — everything Bechedaw has told you, newest first.

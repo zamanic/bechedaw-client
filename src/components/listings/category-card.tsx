@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 import { ListingImage } from "@/components/listings/listing-image";
 import { categoryTileImage } from "@/lib/images";
-import { gridItem, gridParent, viewportOnce } from "@/lib/motion/variants";
 import { categoryTint, type Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -16,11 +14,10 @@ import { cn } from "@/lib/utils";
  * sibling rail read identically to the listing grids.
  */
 export function CategoryCard({ category, className }: { category: Category; className?: string }) {
-  const reduce = useReducedMotion();
   const fallback = categoryTileImage(category.name);
 
   return (
-    <motion.div variants={reduce ? undefined : gridItem} className={cn("h-full", className)}>
+    <div className={cn("h-full", className)}>
       <Link
         href={`/categories/${category.slug}`}
         className="bc-card-hover group flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10"
@@ -39,18 +36,20 @@ export function CategoryCard({ category, className }: { category: Category; clas
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="bc-h3 font-semibold text-ink">{category.name}</h3>
-            <span className="tnum shrink-0 rounded-full bg-emerald-tint px-2.5 py-1 text-xs font-semibold text-emerald">
-              {category.listingCount} live
-            </span>
+          <div className="flex-1">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="bc-h3 font-semibold text-ink">{category.name}</h3>
+              <span className="tnum shrink-0 rounded-full bg-emerald-tint px-2.5 py-1 text-xs font-semibold text-emerald">
+                {category.listingCount} live
+              </span>
+            </div>
+
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {category.description || `Pre-owned ${category.name.toLowerCase()} from verified sellers.`}
+            </p>
           </div>
 
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
-            {category.description || `Pre-owned ${category.name.toLowerCase()} from verified sellers.`}
-          </p>
-
-          <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-emerald">
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald">
             Browse {category.name}
             <ArrowRight
               className="size-3.5 transition-transform group-hover:translate-x-0.5"
@@ -59,11 +58,14 @@ export function CategoryCard({ category, className }: { category: Category; clas
           </span>
         </div>
       </Link>
-    </motion.div>
+    </div>
   );
 }
 
-/** Staggered grid of category tiles — the same choreography as `ListingGrid`. */
+/**
+ * Category tile grid — plain element so every tile paints visible from the
+ * first frame; individual tiles keep their hover lift only.
+ */
 export function CategoryGrid({
   categories,
   className,
@@ -71,20 +73,12 @@ export function CategoryGrid({
   categories: Category[];
   className?: string;
 }) {
-  const reduce = useReducedMotion();
-
   return (
-    <motion.div
-      variants={reduce ? undefined : gridParent}
-      initial={reduce ? undefined : "hidden"}
-      whileInView={reduce ? undefined : "show"}
-      viewport={viewportOnce}
-      className={cn("grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}
-    >
+    <div className={cn("grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {categories.map((category) => (
         <CategoryCard key={category.id} category={category} />
       ))}
-    </motion.div>
+    </div>
   );
 }
 

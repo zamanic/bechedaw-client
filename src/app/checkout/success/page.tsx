@@ -13,12 +13,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Where a gateway returns a buyer after a payment attempt.
- *
- * The query string is treated as a hint, never as proof: `PaymentResult`
- * re-verifies the Stripe session on the server and then reads the order's real
- * state from `GET /api/payments/verify`. Landing here does not mark anything
- * paid. SSLCommerz returns with only `?orderId=`, so `session_id` is optional.
+ * Gateway return URL (`?orderId=...&session_id={CHECKOUT_SESSION_ID}`).
+ * Supports `?session_id=` alone as well as SSLCommerz's `?orderId=`.
  */
 export default function CheckoutSuccessPage({
   searchParams,
@@ -35,18 +31,20 @@ export default function CheckoutSuccessPage({
 }
 
 async function SuccessView({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
-  await requireUser("/dashboard/user/orders");
-
   const params = await searchParams;
   const orderId = firstParam(params.orderId);
   const sessionId = firstParam(params.session_id);
 
-  if (!orderId) {
+  await requireUser(
+    orderId ? `/checkout/success?orderId=${encodeURIComponent(orderId)}` : "/checkout/success"
+  );
+
+  if (!orderId && !sessionId) {
     return (
       <EmptyState
         icon={PackageSearch}
-        title="There is no order to confirm"
-        description="This page confirms a payment that has just come back from a gateway. Open My Orders to review everything you have bought."
+        title="There is no payment to confirm"
+        description="This page confirms a payment that has just come back from a payment gateway. Open My Orders to review everything you have bought."
         actionLabel="My orders"
         actionHref="/dashboard/user/orders"
       />

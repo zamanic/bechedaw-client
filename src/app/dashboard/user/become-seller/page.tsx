@@ -43,7 +43,6 @@ async function BecomeSellerView() {
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Buyer dashboard"
         title="Become a seller."
         description="One form is the whole application. An administrator reviews it, and every listing you publish afterwards enters moderation before buyers can see it."
       />

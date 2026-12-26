@@ -40,7 +40,7 @@ export function NewsletterForm() {
         placeholder="you@example.com"
         value={email}
         onChange={(event) => setEmail(event.target.value)}
-        className="h-9 border-white/20 bg-white/10 text-white placeholder:text-white/45 focus-visible:border-white/45 focus-visible:ring-white/25"
+        className="h-9 border-white/40 bg-white/10 text-white placeholder:text-white/55 focus-visible:border-white/70 focus-visible:ring-white/30"
       />
       <Button
         type="submit"

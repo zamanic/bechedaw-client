@@ -79,8 +79,7 @@ export default function ContactPage() {
       {/* Hero ---------------------------------------------------------- */}
       <section className="border-b border-border/70">
         <div className="bc-shell pt-12 pb-10 sm:pt-16">
-          <p className="bc-eyebrow">Contact</p>
-          <h1 className="bc-h1 mt-3 max-w-3xl font-bold text-ink">
+          <h1 className="bc-h1 max-w-3xl font-bold text-ink">
             Talk to a human. That was the whole idea.
           </h1>
           <p className="bc-body mt-5 max-w-2xl text-muted-foreground">
@@ -136,9 +135,7 @@ export default function ContactPage() {
               </dl>
 
               <div className="mt-6 border-t border-border/70 pt-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                  Follow Bechedaw
-                </p>
+                <p className="text-xs font-medium text-muted-foreground">Follow Bechedaw</p>
                 <ul className="mt-3 flex items-center gap-2.5">
                   {SOCIAL_LINKS.map((social) => (
                     <li key={social.label}>
@@ -182,8 +179,7 @@ export default function ContactPage() {
         <div className="bc-shell">
           <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
             <div>
-              <p className="bc-eyebrow">Report something</p>
-              <h2 className="bc-h2 mt-3 font-bold text-ink">
+              <h2 className="bc-h2 font-bold text-ink">
                 A bad listing is our problem, not yours.
               </h2>
               <p className="bc-body mt-4 max-w-2xl text-muted-foreground">

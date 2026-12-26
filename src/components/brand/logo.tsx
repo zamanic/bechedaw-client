@@ -2,9 +2,8 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 
 /**
- * Bechedaw wordmark. The emerald tile + shopping bag is the only logo lockup
- * in the product — header, footer and auth screens all render this component.
- * "Bechedaw" reads as "beche daw" — Bangla for "sell it".
+ * Bechedaw wordmark matching the live reference: emerald rounded square with
+ * a shopping bag and lowercase `bechedaw.` (emerald dot).
  */
 export function Logo({
   className = "",
@@ -13,23 +12,22 @@ export function Logo({
   tone = "ink",
 }: {
   className?: string;
-  /** Pass `null` to render the mark without a link. */
   href?: string | null;
   showWord?: boolean;
   tone?: "ink" | "light";
 }) {
   const mark = (
-    <span className={`flex items-center gap-2 ${className}`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald text-on-emerald shadow-sm shadow-emerald/30">
-        <ShoppingBag className="size-4" strokeWidth={2.5} />
+    <span className={`flex items-center gap-2.5 ${className}`}>
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald text-on-emerald shadow-sm shadow-emerald/20">
+        <ShoppingBag className="size-4.5" strokeWidth={2.5} />
       </span>
       {showWord ? (
         <span
-          className={`font-heading text-lg font-bold tracking-tight ${
+          className={`font-heading text-2xl font-bold tracking-tight lowercase ${
             tone === "light" ? "text-white" : "text-ink"
           }`}
         >
-          Beche<span className="text-amber">daw</span>
+          bechedaw<span className={tone === "light" ? "text-emerald-bright" : "text-emerald"}>.</span>
         </span>
       ) : null}
     </span>
@@ -41,7 +39,7 @@ export function Logo({
     <Link
       href={href}
       aria-label="Bechedaw home"
-      className="inline-flex items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="inline-flex items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {mark}
     </Link>

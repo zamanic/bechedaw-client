@@ -10,7 +10,7 @@ import {
   MessageSquareQuote,
   Scale,
   ShieldCheck,
-  Sparkles,
+
   Store,
   X,
 } from "lucide-react";
@@ -92,24 +92,20 @@ export default function AboutPage() {
       <section className="bc-shell pt-12 pb-4 sm:pt-16">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-center">
           <div>
-            <p className="bc-eyebrow">About Bechedaw</p>
-            <h1 className="bc-h1 mt-3 font-bold text-ink">
-              A marketplace run by moderators, not by luck.
+            <h1 className="bc-h1 font-bold text-ink">
+              The opposite of a gamble.
             </h1>
-            <p className="bc-body mt-5 max-w-2xl text-muted-foreground">
-              Bechedaw began with one annoying question: why is buying something second-hand in
-              Bangladesh still a gamble? You message a stranger, hope the photo was taken this
-              month, hope the price does not change at the door, and hope the item works when it
-              arrives. We built the opposite of that.
+            <p className="bc-body mt-5 max-w-xl text-muted-foreground">
+              Bechedaw began with one question — why is second-hand still a gamble? So we built the opposite.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/listings" className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2")}>
+              <Link href="/listings" className={cn(buttonVariants({ size: "lg" }), "h-12 gap-2")}>
                 Explore listings
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/sell"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12")}
               >
                 Become a seller
               </Link>
@@ -126,10 +122,7 @@ export default function AboutPage() {
               />
             </div>
             <div className="mt-4 rounded-2xl bg-card p-5 ring-1 ring-foreground/10 sm:absolute sm:-bottom-6 sm:left-6 sm:mt-0 sm:max-w-xs">
-              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-emerald">
-                <Sparkles className="size-3.5" aria-hidden />
-                Our single rule
-              </p>
+              <p className="text-xs font-semibold text-emerald">Our single rule</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Nothing appears on Bechedaw until a human has looked at it — the seller and the
                 listing both.
@@ -143,7 +136,6 @@ export default function AboutPage() {
       <section className="bc-section">
         <div className="bc-shell">
           <SectionHeading
-            eyebrow="How moderation works"
             title="Four checks stand between a listing and you."
             description="Most marketplaces moderate after the fact. We do it before, because a returned item is a worse experience than an item that was never listed."
           />
@@ -154,12 +146,14 @@ export default function AboutPage() {
                 key={step.title}
                 className="h-full rounded-2xl bg-card p-6 ring-1 ring-foreground/10"
               >
-                <span className="font-mono text-xs font-semibold tracking-widest text-amber-ink">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="mt-4 flex size-11 items-center justify-center rounded-xl bg-emerald-tint text-emerald">
-                  <step.icon className="size-5" aria-hidden />
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-tint text-emerald">
+                    <step.icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="text-xs font-semibold text-amber-ink">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
                 <h3 className="bc-h3 mt-4 font-semibold text-ink">{step.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
               </Reveal>
@@ -173,8 +167,7 @@ export default function AboutPage() {
         <div className="bc-shell">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
             <div>
-              <p className="bc-eyebrow">The lines we do not cross</p>
-              <h2 className="bc-h2 mt-3 font-bold text-ink">
+              <h2 className="bc-h2 font-bold text-ink">
                 Trust is expensive to earn and cheap to lose.
               </h2>
               <p className="bc-body mt-4 text-muted-foreground">

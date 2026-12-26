@@ -105,8 +105,7 @@ async function SellHub() {
       {/* Hero ---------------------------------------------------------- */}
       <section className="border-b border-border/70">
         <div className="bc-shell pt-12 pb-10 sm:pt-16">
-          <p className="bc-eyebrow">Start selling on Bechedaw</p>
-          <h1 className="bc-h1 mt-3 max-w-3xl font-bold text-ink">
+          <h1 className="bc-h1 mt-0 max-w-3xl font-bold text-ink">
             Clear out the cupboard. Fund the next thing.
           </h1>
           <p className="bc-body mt-5 max-w-2xl text-muted-foreground">
@@ -152,7 +151,6 @@ async function SellHub() {
       <section className="bc-section">
         <div className="bc-shell">
           <SectionHeading
-            eyebrow="How becoming a seller works"
             title="Four steps, and a human at the gates."
             description="Nothing about this is automatic. That is deliberate: a marketplace where anyone can publish anything is a marketplace nobody trusts."
           />
@@ -163,7 +161,7 @@ async function SellHub() {
                 key={step.title}
                 className="h-full rounded-2xl bg-card p-6 ring-1 ring-foreground/10"
               >
-                <span className="font-mono text-xs font-semibold tracking-widest text-amber-ink">
+                <span className="font-mono text-xs font-semibold text-amber-ink">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="mt-4 flex size-11 items-center justify-center rounded-xl bg-emerald-tint text-emerald">
@@ -181,8 +179,7 @@ async function SellHub() {
       <section className="bc-section bg-secondary/40">
         <div className="bc-shell grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-start">
           <div>
-            <p className="bc-eyebrow">What you get</p>
-            <h2 className="bc-h2 mt-3 font-bold text-ink">
+            <h2 className="bc-h2 font-bold text-ink">
               Built for people who actually have things to sell.
             </h2>
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -220,9 +217,7 @@ async function SellHub() {
             </ul>
 
             <div className="mt-7 border-t border-border/70 pt-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                Applying as
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Applying as</p>
               <p className="mt-2 font-medium text-ink">{user.name || "—"}</p>
               <p className="text-sm text-muted-foreground">{user.email}</p>
               <Link
@@ -298,8 +293,7 @@ function SignedOutNotice() {
   return (
     <div className="bc-shell py-20">
       <div className="mx-auto max-w-xl text-center">
-        <p className="bc-eyebrow">Start selling</p>
-        <h1 className="bc-h2 mt-3 font-bold text-ink">Sign in to keep going.</h1>
+        <h1 className="bc-h2 mt-0 font-bold text-ink">Sign in to keep going.</h1>
         <p className="bc-body mt-4 text-muted-foreground">
           The seller application is tied to your Bechedaw account, so we need to know who is asking.
         </p>

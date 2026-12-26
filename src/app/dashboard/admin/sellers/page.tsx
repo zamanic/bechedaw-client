@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { ExternalLink, ShieldCheck } from "lucide-react";
+import { ExternalLink, ShieldCheck, Store } from "lucide-react";
 
-import { DashboardSelectFilter } from "@/components/dashboard/list-filter";
+import {
+  DashboardSearchFilter,
+  DashboardSelectFilter,
+} from "@/components/dashboard/list-filter";
 import { DashboardPageHeader } from "@/components/dashboard/page-header";
 import { DashboardPagination } from "@/components/dashboard/pagination";
 import { SellerApplicationActions } from "@/components/dashboard/seller-manager";
+import { UserActions } from "@/components/dashboard/user-manager";
 import { EmptyState } from "@/components/empty-state";
 import { ApplicationStatusBadge } from "@/components/status-badge";
 import { requireAdmin } from "@/lib/guards";
@@ -15,6 +20,7 @@ import {
   APPLICATION_STATUSES,
   APPLICATION_STATUS_LABEL,
   formatDate,
+  type AdminUser,
   type Paginated,
   type SellerApplication,
 } from "@/lib/types";
@@ -30,6 +36,12 @@ const STATUS_OPTIONS = APPLICATION_STATUSES.map((status) => ({
   value: status,
   label: APPLICATION_STATUS_LABEL[status],
 }));
+
+const SELLER_STATUS_OPTIONS = [
+  { value: "pending", label: "Pending" },
+  { value: "approved", label: "Approved" },
+  { value: "rejected", label: "Rejected" },
+];
 
 export default function AdminSellersPage({
   searchParams,
@@ -48,24 +60,115 @@ async function ApplicationsList({ searchParams }: { searchParams: Promise<RawSea
 
   const params = await searchParams;
   const status = firstParam(params.status);
+  const sellerStatus = firstParam(params.sellerStatus);
+  const sellerQ = firstParam(params.sellerQ);
   const page = pageParam(params.page);
 
-  const result = await serverFetch<Paginated<SellerApplication>>(
-    `/api/seller-applications?${queryString({ status, page, pageSize: PAGE_SIZE })}`,
-    { auth: true }
-  );
+  const [result, sellersResult] = await Promise.all([
+    serverFetch<Paginated<SellerApplication>>(
+      `/api/seller-applications?${queryString({ status, page, pageSize: PAGE_SIZE })}`,
+      { auth: true }
+    ),
+    serverFetch<Paginated<AdminUser>>(
+      `/api/admin/users?${queryString({
+        role: "seller",
+        sellerStatus,
+        q: sellerQ,
+        pageSize: 50,
+      })}`,
+      { auth: true }
+    ),
+  ]);
 
   const applications = result?.data ?? [];
+  const sellers = sellersResult?.data ?? [];
   const pagination = result?.pagination ?? null;
-  const basePath = `/dashboard/admin/sellers?${queryString({ status })}`;
+  const basePath = `/dashboard/admin/sellers?${queryString({ status, sellerStatus, sellerQ })}`;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <DashboardPageHeader
-        eyebrow="Admin · Verification"
-        title="Seller applications."
-        description="Approving an application grants the account permission to publish listings. Until a decision lands here, the applicant can browse and buy but cannot sell."
+        title="Sellers & applications."
+        description="Review pending applications, filter seller accounts by approval status, suspend sellers and inspect each seller's listings and sales."
       />
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-lg font-semibold text-ink">
+            Seller accounts ({sellersResult?.pagination?.totalItems ?? sellers.length})
+          </h2>
+          <div className="flex flex-wrap items-center gap-4">
+            <DashboardSearchFilter
+              param="sellerQ"
+              value={sellerQ}
+              placeholder="Search seller name or email"
+              label="Search sellers"
+              className="w-full sm:w-64"
+            />
+            <DashboardSelectFilter
+              param="sellerStatus"
+              value={sellerStatus}
+              options={SELLER_STATUS_OPTIONS}
+              allLabel="All seller statuses"
+              label="Seller status"
+              className="w-full sm:w-56"
+            />
+          </div>
+        </div>
+
+        {sellers.length === 0 ? (
+          <div className="rounded-2xl bg-card p-6 text-center text-sm text-muted-foreground ring-1 ring-foreground/10">
+            <Store className="mx-auto mb-2 size-5 text-emerald" aria-hidden />
+            No seller accounts match this filter.
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {sellers.map((seller) => (
+              <li key={seller.id} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-medium text-ink">{seller.name || "Unnamed seller"}</p>
+                      <span className="rounded-full bg-emerald-tint px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
+                        {seller.sellerStatus || "approved"}
+                      </span>
+                      {seller.isBanned ? (
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                          Suspended
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {seller.businessName ? `${seller.businessName} · ` : ""}
+                      {seller.email} · joined {formatDate(seller.createdAt)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-4 text-xs font-semibold text-emerald">
+                      <Link href={`/dashboard/admin/listings?sellerId=${seller.id}`} className="hover:underline">
+                        View listings
+                      </Link>
+                      <Link href={`/dashboard/admin/orders?sellerId=${seller.id}`} className="hover:underline">
+                        View sales
+                      </Link>
+                      <Link href={`/sellers/${seller.id}`} className="hover:underline">
+                        Storefront
+                      </Link>
+                    </div>
+                  </div>
+                  <UserActions
+                    userId={seller.id}
+                    name={seller.name || seller.email}
+                    role={seller.role}
+                    isBanned={seller.isBanned}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-heading text-lg font-semibold text-ink">Seller applications</h2>
 
       <DashboardSelectFilter
         param="status"
@@ -126,7 +229,7 @@ async function ApplicationsList({ searchParams }: { searchParams: Promise<RawSea
                   ) : null}
 
                   <div className="mt-3 flex flex-wrap items-center gap-4 text-xs">
-                    {/^https?:\/\//i.test(application.nidOrDocument) ? (
+                    {/^(https?:\/\/|\/images\/)/i.test(application.nidOrDocument) ? (
                       <a
                         href={application.nidOrDocument}
                         target="_blank"
@@ -169,6 +272,7 @@ async function ApplicationsList({ searchParams }: { searchParams: Promise<RawSea
           label="Application pages"
         />
       ) : null}
+      </section>
     </div>
   );
 }

@@ -66,7 +66,6 @@ async function ListingsList({ searchParams }: { searchParams: Promise<RawSearchP
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Seller dashboard"
         title="My listings."
         description="Everything you have posted, newest first. Each new or edited listing re-enters the review queue before buyers can see it — the status column tells you where it stands."
         action={

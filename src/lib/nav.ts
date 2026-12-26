@@ -7,10 +7,7 @@ export function dashboardPathFor(role: Role | null | undefined): string {
   return "/dashboard/user";
 }
 
-/**
- * The one profile page, reachable by every role (`/dashboard/profile`).
- * A single implementation keeps the account form from drifting three ways.
- */
+/** Shared profile tab inside each role's dashboard shell. */
 export const PROFILE_PATH = "/dashboard/profile";
 
 export interface NavLink {
@@ -18,12 +15,12 @@ export interface NavLink {
   href: string;
 }
 
-/** Public top-level navigation (Assignment 10 §1: Home, Browse Listings, Categories, About Us, Contact). */
+/** Public navigation matching the live reference header. */
 export const PUBLIC_NAV: NavLink[] = [
   { label: "Home", href: "/" },
-  { label: "Browse Listings", href: "/listings" },
-  { label: "Categories", href: "/categories" },
-  { label: "About Us", href: "/about" },
+  { label: "Browse listings", href: "/browse" },
+  { label: "Categories", href: "/#categories" },
+  { label: "About us", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -37,39 +34,44 @@ export const FOOTER_CATEGORIES: string[] = [
   "Home Appliances",
 ];
 
-/** Role-scoped dashboard rail. */
+/** Role-scoped dashboard navigation using the live `?tab=` structure. */
 export const DASHBOARD_NAV: Record<Role, NavLink[]> = {
   user: [
-    { label: "Overview", href: "/dashboard/user" },
-    { label: "My Orders", href: "/dashboard/user/orders" },
-    { label: "Wishlist", href: "/dashboard/user/wishlist" },
-    { label: "My Reviews", href: "/dashboard/user/reviews" },
-    { label: "Become a Seller", href: "/dashboard/user/become-seller" },
-    { label: "Profile", href: PROFILE_PATH },
+    { label: "Overview", href: "/dashboard/user?tab=overview" },
+    { label: "My orders", href: "/dashboard/user?tab=orders" },
+    { label: "Payments", href: "/dashboard/user?tab=payments" },
+    { label: "Wishlist", href: "/dashboard/user?tab=wishlist" },
+    { label: "My reviews", href: "/dashboard/user?tab=reviews" },
+    { label: "Profile", href: "/dashboard/user?tab=profile" },
+    { label: "Become a seller", href: "/dashboard/user?tab=seller" },
   ],
   seller: [
-    { label: "Overview", href: "/dashboard/seller" },
-    { label: "My Listings", href: "/dashboard/seller/listings" },
-    { label: "Create Listing", href: "/dashboard/seller/listings/create" },
-    { label: "My Sales", href: "/dashboard/seller/sales" },
-    { label: "My Purchases", href: "/dashboard/seller/purchases" },
-    { label: "Profile", href: PROFILE_PATH },
+    { label: "Overview", href: "/dashboard/seller?tab=overview" },
+    { label: "My listings", href: "/dashboard/seller?tab=listings" },
+    { label: "Create listing", href: "/dashboard/seller?tab=new" },
+    { label: "My sales", href: "/dashboard/seller?tab=orders" },
+    { label: "My purchases", href: "/dashboard/seller?tab=purchases" },
+    { label: "Earnings", href: "/dashboard/seller?tab=earnings" },
+    { label: "Reviews", href: "/dashboard/seller?tab=reviews" },
+    { label: "Profile", href: "/dashboard/seller?tab=profile" },
   ],
   admin: [
-    { label: "Overview", href: "/dashboard/admin" },
-    { label: "Users", href: "/dashboard/admin/users" },
-    { label: "Sellers", href: "/dashboard/admin/sellers" },
-    { label: "Listings", href: "/dashboard/admin/listings" },
-    { label: "Categories", href: "/dashboard/admin/categories" },
-    { label: "Orders", href: "/dashboard/admin/orders" },
-    { label: "Transactions", href: "/dashboard/admin/transactions" },
-    { label: "Reviews", href: "/dashboard/admin/reviews" },
+    { label: "Overview", href: "/dashboard/admin?tab=overview" },
+    { label: "Users", href: "/dashboard/admin?tab=users" },
+    { label: "Sellers", href: "/dashboard/admin?tab=sellers" },
+    { label: "Listings", href: "/dashboard/admin?tab=listings" },
+    { label: "Categories", href: "/dashboard/admin?tab=categories" },
+    { label: "Orders", href: "/dashboard/admin?tab=orders" },
+    { label: "Payments", href: "/dashboard/admin?tab=payments" },
+    { label: "Reviews", href: "/dashboard/admin?tab=reviews" },
+    { label: "Reports", href: "/dashboard/admin?tab=reports" },
+    { label: "Profile", href: "/dashboard/admin?tab=profile" },
   ],
 };
 
-/** True when `href` is the active route for `pathname` (exact for "/", prefix otherwise). */
+/** True when `href` is the active route for `pathname` (used by header links). */
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
-  if (href.startsWith("/#")) return false;
+  if (href.startsWith("/#") || href.includes("#")) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

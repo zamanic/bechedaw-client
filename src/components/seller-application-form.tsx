@@ -23,7 +23,8 @@ import {
 import type { SellerApplication } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const URL_PATTERN = /^https?:\/\//i;
+// Uploads resolve to an ImgBB https URL; seeded documents are served from /images/.
+const URL_PATTERN = /^(https?:\/\/|\/images\/)/i;
 
 interface Errors {
   businessName?: string;
@@ -301,11 +302,11 @@ function ApplicationReceived({
 
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-xl bg-secondary/50 px-4 py-3 ring-1 ring-foreground/5">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Status</dt>
+          <dt className="text-xs font-medium text-muted-foreground">Status</dt>
           <dd className="mt-1 font-heading text-lg font-bold text-ink">Pending review</dd>
         </div>
         <div className="rounded-xl bg-secondary/50 px-4 py-3 ring-1 ring-foreground/5">
-          <dt className="text-xs uppercase tracking-wide text-muted-foreground">Reference</dt>
+          <dt className="text-xs font-medium text-muted-foreground">Reference</dt>
           <dd className="mt-1 truncate font-mono text-sm text-ink">{application.id}</dd>
         </div>
       </dl>

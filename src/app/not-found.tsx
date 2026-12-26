@@ -7,8 +7,7 @@ export default function NotFound() {
   return (
     <div className="bc-shell flex flex-1 items-center justify-center py-24">
       <div className="max-w-xl text-center">
-        <p className="bc-eyebrow">Error 404</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">
+        <h1 className="bc-h1 font-bold text-ink">
           We couldn&apos;t find that page.
         </h1>
         <p className="bc-body mt-4 text-muted-foreground">

@@ -45,13 +45,50 @@ async function BecomeSellerView() {
 
   if (!user) {
     return (
-      <EmptyState
-        icon={ShieldCheck}
-        title="Sign in to apply"
-        description="The seller application is attached to your Bechedaw account, so we need to know who is applying."
-        actionLabel="Sign in"
-        actionHref="/sign-in?redirectTo=/become-a-seller"
-      />
+      <div className="mx-auto max-w-4xl space-y-10 py-6 text-center">
+        <span className="inline-flex items-center rounded-full bg-emerald-tint px-4 py-1.5 text-xs font-semibold tracking-wider text-emerald uppercase">
+          Start selling on Bechedaw
+        </span>
+        <div className="space-y-4">
+          <h1 className="font-heading text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+            Your things have more stories to tell.
+          </h1>
+          <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600">
+            Turn the things you no longer use into someone else&apos;s favourite find. Create an
+            account, apply to sell, and start listing once our team approves you.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/register?role=seller"
+            className={cn(buttonVariants({ size: "lg" }), "h-12 gap-2 rounded-xl bg-emerald px-8 text-white hover:bg-emerald/90")}
+          >
+            Get started
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+          <Link
+            href="/login?redirectTo=/become-a-seller"
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-12 rounded-xl px-8")}
+          >
+            Log in to apply
+          </Link>
+        </div>
+        <div className="grid gap-5 pt-6 text-left sm:grid-cols-3">
+          {[
+            ["Create an account", "Sign up with your email in under a minute."],
+            ["Apply to sell", "Tell us your shop name and submit a verification document."],
+            ["List & earn", "Once approved, submit listings for review and reach buyers across Bangladesh."],
+          ].map(([title, body], i) => (
+            <div key={title} className="rounded-2xl bg-white p-6 ring-1 ring-slate-200/80">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#e8f2ed] text-sm font-bold text-emerald">
+                {i + 1}
+              </span>
+              <h2 className="mt-4 font-semibold text-slate-900">{title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{body}</p>
+            </div>
+          ))}
+        </div>
+      </div>
     );
   }
 
@@ -106,8 +143,7 @@ async function BecomeSellerView() {
   return (
     <>
       <div className="max-w-3xl">
-        <p className="bc-eyebrow">Become a seller</p>
-        <h1 className="bc-h1 mt-3 font-bold text-ink">
+        <h1 className="bc-h1 font-bold text-ink">
           Tell us who you are. Then start listing.
         </h1>
         <p className="bc-body mt-5 text-muted-foreground">

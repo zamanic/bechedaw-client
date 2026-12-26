@@ -15,14 +15,16 @@ import {
   OrderStatusDonut,
   TrendArea,
 } from "@/components/charts/overview-charts";
+import { AdminTabView } from "@/components/dashboard/dashboard-tab-views";
 import { DashboardPageHeader } from "@/components/dashboard/page-header";
 import { StatGrid, type StatItem } from "@/components/dashboard/stat-card";
 import { StaggerGrid } from "@/components/dashboard/stagger-grid";
 import { EmptyState } from "@/components/empty-state";
 import { buttonVariants } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/guards";
+import { firstParam, type RawSearchParams } from "@/lib/search-params";
 import { serverFetch } from "@/lib/server-api";
-import { formatBDT, formatDate, type AdminAnalytics } from "@/lib/types";
+import { formatBDT, type AdminAnalytics } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -35,7 +37,7 @@ export const metadata: Metadata = {
  * aggregation (`GET /api/analytics/admin`), so the counts the moderation
  * queues show and the counts here can never disagree.
  */
-export default function AdminDashboardPage() {
+function AdminOverviewTab() {
   return (
     <Suspense fallback={<AdminOverviewSkeleton />}>
       <AdminOverview />
@@ -53,46 +55,47 @@ async function AdminOverview() {
   const kpis: StatItem[] = [
     {
       icon: "users",
-      label: "Members",
+      label: "Total users",
       value: (totals?.users ?? 0).toLocaleString("en-US"),
       hint: "Everyone with a Bechedaw account.",
       href: "/dashboard/admin/users",
     },
     {
       icon: "sellers",
-      label: "Approved sellers",
-      value: (totals?.sellersApproved ?? 0).toLocaleString("en-US"),
-      hint: `${totals?.sellersPending ?? 0} application(s) awaiting review.`,
+      label: "Total sellers",
+      value: ((totals?.sellersApproved ?? 0) + (totals?.sellersPending ?? 0)).toLocaleString("en-US"),
+      hint: `${totals?.sellersApproved ?? 0} approved · ${totals?.sellersPending ?? 0} pending approval.`,
       href: "/dashboard/admin/sellers",
     },
     {
-      icon: "moderation",
-      label: "Pending listings",
-      value: (totals?.listingsPending ?? 0).toLocaleString("en-US"),
-      hint: "Nothing reaches buyers until you approve it.",
-      tone: "amber",
+      icon: "listings",
+      label: "Total listings",
+      value: (totals?.listingsTotal ?? 0).toLocaleString("en-US"),
+      hint: `${totals?.listingsActive ?? 0} active · ${totals?.listingsPending ?? 0} pending · ${totals?.listingsSold ?? 0} sold.`,
       href: "/dashboard/admin/listings",
     },
     {
       icon: "orders",
-      label: "Orders",
+      label: "Total orders",
       value: (totals?.orders ?? 0).toLocaleString("en-US"),
       hint: `${totals?.paidOrders ?? 0} paid so far.`,
       href: "/dashboard/admin/orders",
     },
     {
       icon: "revenue",
-      label: "Gross revenue",
+      label: "Total revenue",
       value: formatBDT(totals?.revenue ?? 0),
       hint: `Average order ${formatBDT(totals?.avgOrderValue ?? 0)}.`,
       tone: "amber",
       href: "/dashboard/admin/transactions",
     },
     {
-      icon: "listings",
-      label: "Active listings",
-      value: (totals?.listingsActive ?? 0).toLocaleString("en-US"),
-      hint: `Out of ${(totals?.listingsTotal ?? 0).toLocaleString("en-US")} ever posted.`,
+      icon: "moderation",
+      label: "Pending applications",
+      value: (totals?.pendingSellerApplications ?? totals?.sellersPending ?? 0).toLocaleString("en-US"),
+      hint: `${(totals?.listingsPending ?? 0).toLocaleString("en-US")} listings also awaiting moderation.`,
+      tone: "amber",
+      href: "/dashboard/admin/sellers",
     },
     {
       icon: "rating",
@@ -101,6 +104,14 @@ async function AdminOverview() {
       hint: `Across ${(totals?.reviewCount ?? 0).toLocaleString("en-US")} review(s).`,
       tone: "violet",
       href: "/dashboard/admin/reviews",
+    },
+    {
+      icon: "moderation",
+      label: "Pending reports",
+      value: (totals?.pendingReports ?? 0).toLocaleString("en-US"),
+      hint: "Community reports awaiting review.",
+      tone: "amber",
+      href: "/dashboard/admin?tab=reports",
     },
     {
       icon: "banned",
@@ -119,13 +130,8 @@ async function AdminOverview() {
   return (
     <div className="space-y-8">
       <DashboardPageHeader
-        eyebrow="Admin control room"
-        title={`Platform health, ${admin.name.split(" ")[0] || "administrator"}.`}
-        description={
-          analytics
-            ? `Aggregated ${formatDate(analytics.generatedAt)} over the last 30 days. Moderation queues, revenue and member counts all come from the same pipeline.`
-            : "Moderation queues, revenue and member counts, aggregated in MongoDB."
-        }
+        title={`Hello, ${admin.name.split(" ")[0] || "administrator"}.`}
+        description="Here's what's happening in your marketplace."
         action={
           <div className="flex flex-wrap gap-3">
             <Link
@@ -196,6 +202,38 @@ async function AdminOverview() {
             title="Top sellers by revenue"
             description="Sellers moving the most paid value."
             currency
+          />
+        </StaggerGrid>
+      ) : null}
+
+      {analytics ? (
+        <StaggerGrid className="grid gap-4 lg:grid-cols-3">
+          <BreakdownBars
+            slices={(analytics.monthlyOrders ?? []).slice(-6).map((row) => ({
+              label: row.month,
+              value: row.orders,
+            }))}
+            title="Monthly order trend"
+            description="Orders placed per month (MongoDB $group)."
+            unit="order"
+          />
+          <BreakdownBars
+            slices={(analytics.monthlyListings ?? []).slice(-6).map((row) => ({
+              label: row.month,
+              value: row.listings,
+            }))}
+            title="Monthly listing trend"
+            description="Listings created per month (MongoDB $group)."
+            unit="listing"
+          />
+          <BreakdownBars
+            slices={(analytics.listingsByStatus ?? []).map((row) => ({
+              label: row.status,
+              value: row.count,
+            }))}
+            title="Listing status distribution"
+            description="Active, pending, sold and rejected listings."
+            unit="listing"
           />
         </StaggerGrid>
       ) : null}
@@ -327,4 +365,23 @@ function AdminOverviewSkeleton() {
       </div>
     </div>
   );
+}
+
+export default function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<RawSearchParams>;
+}) {
+  return (
+    <Suspense fallback={<AdminOverviewSkeleton />}>
+      <AdminShell searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AdminShell({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
+  await requireAdmin();
+  const params = await searchParams;
+  const tab = firstParam(params.tab) || "overview";
+  return <AdminTabView tab={tab} params={params} overview={<AdminOverviewTab />} />;
 }

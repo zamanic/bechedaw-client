@@ -75,7 +75,7 @@ export function CompareTray() {
                       type="button"
                       onClick={() => removeFromCompare(entry.id)}
                       aria-label={`Remove ${entry.title} from compare`}
-                      className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-amber text-[10px] font-bold text-[#1a1204] transition-transform hover:scale-110"
+                      className="absolute -top-1.5 -right-1.5 grid size-4 place-items-center rounded-full bg-amber text-[10px] font-bold text-on-amber transition-transform hover:scale-110"
                     >
                       <X className="size-2.5" aria-hidden />
                     </button>
@@ -168,7 +168,7 @@ export function CompareTray() {
                       <tr key={row.label} className="border-t border-border/70">
                         <th
                           scope="row"
-                          className="py-3 pr-3 text-left align-top text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                          className="py-3 pr-3 text-left align-top text-xs font-medium text-muted-foreground"
                         >
                           {row.label}
                         </th>

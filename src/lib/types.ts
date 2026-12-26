@@ -212,6 +212,10 @@ export interface PaymentRecord {
   method: string;
   status: string;
   transactionId: string;
+  buyerId?: string | null;
+  buyerName?: string;
+  sellerId?: string | null;
+  sellerName?: string;
   paidAt: string | null;
   createdAt: string | null;
 }
@@ -362,16 +366,26 @@ export interface AdminAnalytics {
     listingsTotal: number;
     listingsActive: number;
     listingsPending: number;
+    listingsSold?: number;
+    pendingSellerApplications?: number;
     orders: number;
     paidOrders: number;
     revenue: number;
     avgOrderValue: number;
     avgRating: number;
     reviewCount: number;
+    pendingReports?: number;
   };
   ordersByStatus: StatusCount[];
   revenueTrend: { date: string; revenue: number; orders: number }[];
   monthly: { month: string; revenue: number; orders: number }[];
+  monthlyOrders?: { month: string; orders: number; revenue: number }[];
+  monthlyListings?: { month: string; listings: number }[];
+  listingsByStatus?: StatusCount[];
+  sellerApplications?: {
+    byStatus: StatusCount[];
+    monthly: { month: string; submitted: number; approved: number; rejected: number }[];
+  };
   topSellers: { sellerId: string; name: string; revenue: number; orders: number }[];
   categoryBreakdown: { category: string; listings: number; views: number; avgPrice: number }[];
   topViewed: { id: string; title: string; views: number; price: number; categoryName: string }[];
@@ -384,6 +398,8 @@ export interface SellerAnalytics {
     listingsTotal: number;
     listingsActive: number;
     listingsPending: number;
+    listingsSold?: number;
+    pendingShipments?: number;
     totalViews: number;
     orders: number;
     revenue: number;
@@ -392,6 +408,8 @@ export interface SellerAnalytics {
   };
   ordersByStatus: StatusCount[];
   revenueTrend: { date: string; revenue: number; orders: number }[];
+  listingsByStatus?: StatusCount[];
+  monthlyRevenue?: { month: string; revenue: number; orders: number }[];
   topBuyers: { buyerId: string; name: string; orders: number; spend: number }[];
   statusCounts: StatusCount[];
   topListings: { id: string; title: string; views: number; price: number; status: ListingStatus }[];

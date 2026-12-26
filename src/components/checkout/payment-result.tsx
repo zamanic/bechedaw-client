@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, RotateCcw, ServerCrash } from "lucide-react";
 
 import { Spinner } from "@/components/spinner";
 import { ReceiptDownload } from "@/components/receipt-download";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { ApiError, apiGet, apiPost } from "@/lib/api";
+import { ApiError, apiGet } from "@/lib/api";
+import { checkoutVerify } from "@/lib/payment";
 import { formatBDT } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -23,85 +25,164 @@ interface VerifyResult {
 
 type Phase = "checking" | "paid" | "pending" | "error";
 
+const VERIFY_TIMEOUT_MS = 20_000;
+
 /**
- * Confirms a returned payment and reports the truth from the database.
- *
- * Gateways redirect back with query parameters that a browser can forge, so
- * nothing here is trusted: Stripe's session is re-verified server-side, and the
- * final word comes from `GET /api/payments/verify`, which reads the order and
- * the payment row. A redirect landing is never what marks an order paid.
+ * In-flight deduplication map survives React StrictMode's simulated
+ * unmount/remount cycle in development, so one redirect never triggers
+ * duplicate verify calls — and the backend itself is idempotent anyway.
  */
-export function PaymentResult({ orderId, sessionId }: { orderId: string; sessionId: string }) {
+const inFlight = new Map<string, Promise<{ result: VerifyResult | null; message: string }>>();
+
+async function verifyPaymentFlow(
+  sessionId: string,
+  initialOrderId: string
+): Promise<{ result: VerifyResult | null; message: string }> {
+  const key = `${sessionId}::${initialOrderId}`;
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+
+  const run = (async () => {
+    let orderId = initialOrderId;
+    let sessionMessage = "";
+
+    if (sessionId) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), VERIFY_TIMEOUT_MS);
+      try {
+        const verified = await checkoutVerify(sessionId, controller.signal);
+        sessionMessage = verified.message || "";
+        if (verified.orderId) orderId = verified.orderId;
+      } catch (thrown) {
+        sessionMessage =
+          thrown instanceof DOMException && thrown.name === "AbortError"
+            ? "Verification timed out. Please check again."
+            : thrown instanceof Error
+              ? thrown.message
+              : "Could not verify the checkout session.";
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Authoritative read of the database order/payment row whenever we know orderId.
+    if (orderId) {
+      try {
+        const dbVerify = await apiGet<VerifyResult>(
+          `/api/payments/verify?orderId=${encodeURIComponent(orderId)}`,
+          true
+        );
+        return {
+          result: dbVerify,
+          message: dbVerify?.paid ? "" : sessionMessage || "Payment has not settled yet.",
+        };
+      } catch (thrown) {
+        if (!sessionMessage) {
+          sessionMessage =
+            thrown instanceof ApiError ? thrown.message : "We could not confirm the payment just now.";
+        }
+      }
+    }
+
+    return { result: null, message: sessionMessage || "We could not confirm this payment session." };
+  })();
+
+  inFlight.set(key, run);
+  try {
+    return await run;
+  } finally {
+    setTimeout(() => inFlight.delete(key), 2_000);
+  }
+}
+
+/**
+ * Confirms a returned payment via POST /payments/checkout-verify and then
+ * reads the truth from MongoDB. Query params never mark anything paid here.
+ */
+export function PaymentResult({ orderId = "", sessionId }: { orderId?: string; sessionId: string }) {
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("checking");
   const [result, setResult] = useState<VerifyResult | null>(null);
+  const [resolvedOrderId, setResolvedOrderId] = useState(orderId);
   const [message, setMessage] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const runIdRef = useRef(0);
 
-  const check = useCallback(async () => {
-    setPhase("checking");
-    try {
-      const verify = await apiGet<VerifyResult>(
-        `/api/payments/verify?orderId=${encodeURIComponent(orderId)}`,
-        true
-      );
-      setResult(verify);
-      setPhase(verify?.paid ? "paid" : "pending");
-      setMessage("");
-    } catch (thrown) {
-      setMessage(
-        thrown instanceof ApiError ? thrown.message : "We could not confirm the payment just now."
-      );
-      setPhase("error");
-    }
-  }, [orderId]);
+  const applyOutcome = useCallback(
+    (outcome: { result: VerifyResult | null; message: string }) => {
+      const res = outcome.result;
+      if (res?.orderId) setResolvedOrderId(res.orderId);
+      if (res?.paid) {
+        setResult(res);
+        setPhase("paid");
+        setMessage("");
+        router.refresh();
+      } else if (res) {
+        setResult(res);
+        setPhase("pending");
+        setMessage(outcome.message);
+      } else {
+        setResult(null);
+        setPhase(outcome.message ? "error" : "pending");
+        setMessage(outcome.message);
+      }
+    },
+    [router]
+  );
 
   useEffect(() => {
     let cancelled = false;
-    void (async () => {
-      if (sessionId) {
-        // A webhook cannot reach localhost, so the browser asks the server to
-        // verify the Stripe session. The read below is the authoritative one.
-        await apiPost("/api/payments/stripe/confirm", { sessionId }, true).catch(() => null);
-      }
-      if (!cancelled) await check();
-    })();
+    const currentRun = ++runIdRef.current;
+
+    void verifyPaymentFlow(sessionId, orderId).then((outcome) => {
+      if (!cancelled && runIdRef.current === currentRun) applyOutcome(outcome);
+    });
+
     return () => {
       cancelled = true;
     };
-  }, [sessionId, check]);
+  }, [sessionId, orderId, attempt, applyOutcome]);
+
+  const retry = () => {
+    inFlight.clear();
+    setPhase("checking");
+    setAttempt((n) => n + 1);
+  };
 
   if (phase === "checking") {
     return (
       <Shell tone="neutral" icon={<Spinner className="size-5" />} title="Confirming your payment…">
-        We are asking the payment gateway whether the charge went through. This takes a moment.
+        We are verifying your checkout session with Stripe and checking the database. This takes a moment.
       </Shell>
     );
   }
 
   if (phase === "paid") {
     return (
-      <Shell
-        tone="paid"
-        icon={<CheckCircle2 className="size-5" aria-hidden />}
-        title="Payment received"
-      >
+      <Shell tone="paid" icon={<CheckCircle2 className="size-5" aria-hidden />} title="Your order is confirmed!">
         <p>
-          {result ? `${formatBDT(result.amount)} paid` : "Your payment"} — the seller has been
-          notified and can now ship your order.
+          {result ? `${formatBDT(result.amount)} paid` : "Your payment has been received"} — thank you
+          for shopping on Bechedaw. The seller has been notified and can now ship your item.
         </p>
+        <p className="mt-2 text-xs font-medium text-emerald">Status: Confirmed · Payment: Paid</p>
         {result?.transactionId ? (
-          <p className="mt-3 font-mono text-xs break-all text-muted-foreground">
+          <p className="mt-2 font-mono text-xs break-all text-muted-foreground">
             Reference {result.transactionId}
           </p>
         ) : null}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href={`/dashboard/user/orders/${orderId}`}
-            className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2")}
-          >
-            View the order
-          </Link>
-          <ReceiptDownload orderId={orderId} />
-          <Link href="/listings" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
+          {resolvedOrderId ? (
+            <>
+              <Link
+                href={`/orders/${resolvedOrderId}`}
+                className={cn(buttonVariants({ size: "lg" }), "h-11 gap-2")}
+              >
+                View order &amp; receipt
+              </Link>
+              <ReceiptDownload orderId={resolvedOrderId} />
+            </>
+          ) : null}
+          <Link href="/browse" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}>
             Keep browsing
           </Link>
         </div>
@@ -111,30 +192,31 @@ export function PaymentResult({ orderId, sessionId }: { orderId: string; session
 
   if (phase === "pending") {
     return (
-      <Shell
-        tone="pending"
-        icon={<Clock className="size-5" aria-hidden />}
-        title="Payment is still pending"
-      >
+      <Shell tone="pending" icon={<Clock className="size-5" aria-hidden />} title="Payment is still pending">
         <p>
-          The gateway has not settled this charge yet. If you completed the payment, give it a
-          moment — most methods confirm within a few seconds.
+          {message ||
+            "Stripe has not confirmed this charge yet. If you completed the payment, give it a moment — most cards confirm within seconds."}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button size="lg" onClick={check} className="h-11 gap-2">
+          <Button size="lg" onClick={retry} className="h-11 gap-2">
             <RotateCcw className="size-4" aria-hidden />
             Check again
           </Button>
+          {resolvedOrderId ? (
+            <Link
+              href={`/checkout/${resolvedOrderId}`}
+              className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}
+            >
+              Open order payment
+            </Link>
+          ) : null}
           <Link
-            href={`/dashboard/user/orders/${orderId}`}
+            href="/orders"
             className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}
           >
-            View the order
+            My orders
           </Link>
         </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          You can always pay again from the order page if you abandoned the gateway.
-        </p>
       </Shell>
     );
   }
@@ -146,17 +228,17 @@ export function PaymentResult({ orderId, sessionId }: { orderId: string; session
       title="We could not confirm the payment"
     >
       <p>{message || "The payment service did not respond just now."}</p>
-      <p className="mt-3">
-        No order status changes are made from this page, so nothing was marked paid by mistake —
-        open your orders to check the true state.
+      <p className="mt-3 text-sm">
+        Nothing is marked paid from this page alone — only a verified Stripe session recorded in the
+        database updates an order.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button size="lg" onClick={check} className="h-11 gap-2">
+        <Button size="lg" onClick={retry} className="h-11 gap-2">
           <RotateCcw className="size-4" aria-hidden />
           Try again
         </Button>
         <Link
-          href="/dashboard/user/orders"
+          href="/orders"
           className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-11")}
         >
           My orders

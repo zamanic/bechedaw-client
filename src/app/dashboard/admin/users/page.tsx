@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Users } from "lucide-react";
 
@@ -87,7 +88,6 @@ async function UsersList({ searchParams }: { searchParams: Promise<RawSearchPara
   return (
     <div className="space-y-6">
       <DashboardPageHeader
-        eyebrow="Admin · People"
         title="Member directory."
         description="Search every account by name, email or business, then suspend, reinstate or promote it. Suspending never deletes anything — the account simply stops being able to buy, sell or review."
       />
@@ -172,7 +172,13 @@ async function UsersList({ searchParams }: { searchParams: Promise<RawSearchPara
                   </div>
                 </div>
 
-                <div className="shrink-0">
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    href={`/dashboard/admin/users/${user.id}`}
+                    className="text-xs font-semibold text-emerald hover:underline"
+                  >
+                    Details & orders
+                  </Link>
                   <UserActions
                     userId={user.id}
                     name={user.name || user.email}
