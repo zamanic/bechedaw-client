@@ -1,18 +1,27 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { Check, Hammer, Pencil } from "lucide-react";
+import { Check, Hammer, Pencil, Upload, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Spinner } from "@/components/spinner";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn, signUp } from "@/lib/auth-client";
+import {
+  IMAGE_ACCEPT,
+  IMGBB_KEY,
+  REJECTION_MESSAGE,
+  UPLOAD_FAILED_MESSAGE,
+  imageRejection,
+  uploadToImgbb,
+} from "@/lib/imgbb";
 import { shake } from "@/lib/motion/variants";
 import { cn } from "@/lib/utils";
 
@@ -66,8 +75,10 @@ export function SignUpForm() {
   const [role, setRole] = useState<SignupRole>(searchParams.get("role") === "seller" ? "seller" : "user");
   const [imageUrl, setImageUrl] = useState("");
   const [pending, setPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [socialPending, setSocialPending] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const controls = useAnimationControls();
   // The error shake is decorative feedback; the toast already carries the
   // message, so skip it entirely when the OS asks for reduced motion.
@@ -79,9 +90,33 @@ export function SignUpForm() {
   const nameValid = name.trim().length >= 2;
   const showErrors = submitted;
 
+  async function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Reset first so choosing the same file twice still fires a change event.
+    event.target.value = "";
+    if (!file) return;
+
+    const rejection = imageRejection(file);
+    if (rejection) {
+      toast.error(REJECTION_MESSAGE[rejection]);
+      return;
+    }
+
+    setUploading(true);
+    try {
+      const url = await uploadToImgbb(file);
+      setImageUrl(url);
+      toast.success("Photo uploaded — it will be saved with your account.");
+    } catch {
+      toast.error(UPLOAD_FAILED_MESSAGE);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
     setSubmitted(true);
 
     if (!nameValid || !emailValid || !passwordValid) {
@@ -198,13 +233,55 @@ export function SignUpForm() {
 
         <div className="space-y-2">
           <Label htmlFor="imageUrl">Profile image URL (optional)</Label>
-          <Input
-            id="imageUrl"
-            type="url"
-            placeholder="https://example.com/photo.jpg"
-            value={imageUrl}
-            onChange={(event) => setImageUrl(event.target.value)}
-          />
+          <div className="flex items-center gap-2">
+            {imageUrl.trim() ? (
+              <Avatar className="size-8 shrink-0 rounded-lg after:rounded-lg">
+                <AvatarImage src={imageUrl.trim()} alt="" className="rounded-lg" />
+                <AvatarFallback className="rounded-lg bg-emerald/10 text-emerald">
+                  <UserRound className="size-4" aria-hidden />
+                </AvatarFallback>
+              </Avatar>
+            ) : null}
+            <Input
+              id="imageUrl"
+              type="url"
+              placeholder="https://example.com/photo.jpg"
+              value={imageUrl}
+              onChange={(event) => setImageUrl(event.target.value)}
+              className="flex-1"
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept={IMAGE_ACCEPT}
+              onChange={handleFile}
+              className="hidden"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="shrink-0"
+              disabled={uploading || pending}
+              onClick={() => fileRef.current?.click()}
+            >
+              {uploading ? (
+                <>
+                  <Spinner />
+                  Uploading
+                </>
+              ) : (
+                <>
+                  <Upload aria-hidden />
+                  Upload image
+                </>
+              )}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {IMGBB_KEY
+              ? "Upload a JPG or PNG (up to 8 MB), or paste an image link."
+              : "Paste a direct image link."}
+          </p>
         </div>
 
         <fieldset className="space-y-2">
@@ -252,7 +329,7 @@ export function SignUpForm() {
           type="submit"
           size="lg"
           className="h-10 w-full"
-          disabled={pending || (showErrors && (!nameValid || !emailValid || !passwordValid))}
+          disabled={pending || uploading || (showErrors && (!nameValid || !emailValid || !passwordValid))}
         >
           {pending ? (
             <>
