@@ -10,6 +10,7 @@ import {
   HomeTestimonialsSkeleton,
 } from "@/components/home/featured-listings";
 import { Hero } from "@/components/home/hero";
+import { MotionFade } from "@/components/home/motion-primitives";
 import {
   ClosingCta,
   HowItWorks,
@@ -31,7 +32,7 @@ export default function Home() {
 
       <section id="featured" className="scroll-mt-24 py-16 lg:py-20">
         <div className="bc-shell">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <MotionFade className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-[0.18em] text-emerald uppercase">
                 A few of our favorites
@@ -47,13 +48,13 @@ export default function Home() {
               View all finds
               <ArrowRight className="size-4" aria-hidden />
             </Link>
-          </div>
+          </MotionFade>
 
-          <div className="mt-10">
+          <MotionFade delay={0.08} className="mt-10">
             <Suspense fallback={<FeaturedListingsSkeleton />}>
               <FeaturedListings />
             </Suspense>
-          </div>
+          </MotionFade>
         </div>
       </section>
 

@@ -18,9 +18,9 @@ export interface NavLink {
 /** Public navigation matching the live reference header. */
 export const PUBLIC_NAV: NavLink[] = [
   { label: "Home", href: "/" },
-  { label: "Browse listings", href: "/browse" },
+  { label: "Browse Listings", href: "/browse" },
   { label: "Categories", href: "/#categories" },
-  { label: "About us", href: "/about" },
+  { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 

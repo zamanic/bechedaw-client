@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 
 /**
- * Bechedaw wordmark matching the live reference: emerald rounded square with
- * a shopping bag and lowercase `bechedaw.` (emerald dot).
+ * Bechedaw.com brand logo: emerald shopping-bag mark + full website name
+ * `Bechedaw.com` (per Assignment-10 navbar & footer logo requirement).
  */
 export function Logo({
   className = "",
@@ -19,15 +19,15 @@ export function Logo({
   const mark = (
     <span className={`flex items-center gap-2.5 ${className}`}>
       <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald text-on-emerald shadow-sm shadow-emerald/20">
-        <ShoppingBag className="size-4.5" strokeWidth={2.5} />
+        <ShoppingBag className="size-4.5" strokeWidth={2.5} aria-hidden />
       </span>
       {showWord ? (
         <span
-          className={`font-heading text-2xl font-bold tracking-tight lowercase ${
+          className={`font-heading text-2xl font-bold tracking-tight ${
             tone === "light" ? "text-white" : "text-ink"
           }`}
         >
-          bechedaw<span className={tone === "light" ? "text-emerald-bright" : "text-emerald"}>.</span>
+          Bechedaw<span className={tone === "light" ? "text-emerald-bright" : "text-emerald"}>.com</span>
         </span>
       ) : null}
     </span>
@@ -38,7 +38,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      aria-label="Bechedaw home"
+      aria-label="Bechedaw.com home"
       className="inline-flex items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {mark}

@@ -164,11 +164,11 @@ export function SiteHeader() {
                   </DropdownMenuItem>
                   {role === "seller" ? (
                     <DropdownMenuItem render={<Link href="/dashboard/seller?tab=listings" />}>
-                      <Store /> My listings
+                      <Store /> My Listings
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem render={<Link href="/orders" />}>
-                    <Package /> My orders
+                    <Package /> My Orders
                   </DropdownMenuItem>
                   <DropdownMenuItem render={<Link href="/dashboard/user?tab=wishlist" />}>
                     <Heart /> Wishlist
@@ -180,11 +180,11 @@ export function SiteHeader() {
                     <Store /> Sell an item
                   </DropdownMenuItem>
                   <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
-                    <User /> Profile settings
+                    <User /> Profile Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={handleSignOut}>
-                    <LogOut /> Log out
+                    <LogOut /> Logout
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -194,13 +194,13 @@ export function SiteHeader() {
                   href="/login"
                   className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:text-emerald"
                 >
-                  Log in
+                  Login
                 </Link>
                 <Link
                   href="/register"
                   className={cn(buttonVariants(), "rounded-xl bg-emerald px-4 text-white hover:bg-emerald/90")}
                 >
-                  Sign up
+                  Register
                 </Link>
               </div>
             )}
@@ -255,7 +255,7 @@ export function SiteHeader() {
                           onClick={() => setMobileOpen(false)}
                           className={buttonVariants({ variant: "outline" })}
                         >
-                          My listings
+                          My Listings
                         </Link>
                       ) : null}
                       <Link
@@ -263,17 +263,17 @@ export function SiteHeader() {
                         onClick={() => setMobileOpen(false)}
                         className={buttonVariants({ variant: "outline" })}
                       >
-                        My orders
+                        My Orders
                       </Link>
                       <Link
                         href="/dashboard/profile"
                         onClick={() => setMobileOpen(false)}
                         className={buttonVariants({ variant: "outline" })}
                       >
-                        Profile settings
+                        Profile Settings
                       </Link>
                       <Button variant="ghost" onClick={handleSignOut}>
-                        Log out
+                        Logout
                       </Button>
                     </>
                   ) : (
@@ -283,14 +283,14 @@ export function SiteHeader() {
                         onClick={() => setMobileOpen(false)}
                         className={buttonVariants({ variant: "outline" })}
                       >
-                        Log in
+                        Login
                       </Link>
                       <Link
                         href="/register"
                         onClick={() => setMobileOpen(false)}
                         className={buttonVariants()}
                       >
-                        Sign up
+                        Register
                       </Link>
                     </>
                   )}
