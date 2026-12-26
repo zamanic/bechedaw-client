@@ -4,8 +4,8 @@
 
 This repository is the **client** — Next.js 16 (App Router, TypeScript, `src/`). The Express API lives in the companion repo **bechedaw-server**.
 
-- **Live URL (reference site):** https://bechedaw.vercel.app/
-- **Local URL:** http://localhost:3000 (API at http://localhost:8000) — when you deploy your fork to Vercel, replace the Live URL line with your deployed origin.
+- **Live URL (reference site):** https://bechedaw-client-seven.vercel.app/
+- **Local URL:** http://localhost:3000 (API at http://localhost:8000) — the deployed build talks to https://bechedaw-server-sigma-one.vercel.app.
 - **GitHub repositories:** Client https://github.com/zamanic/bechedaw-client · Server https://github.com/zamanic/bechedaw-server
 - **API base URL:** `http://localhost:8000` locally, via `NEXT_PUBLIC_API_URL` (never hard-coded).
 
@@ -214,8 +214,22 @@ Optional / extra features below go beyond the core pages (most are listed in Ass
 
 ## Deployment
 
-Both apps are intended to run on **Vercel** (client and API). The server ships a `vercel.json` that routes to the Express export and skips `app.listen()` when `VERCEL` is set; the client needs no extra config beyond its environment variables.
+Both apps run on **Vercel** (client and API). The server ships a `vercel.json` that routes to the Express export and skips `app.listen()` when `VERCEL` is set; the client needs no extra config beyond its environment variables.
 
-Client project environment: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_DB_URL` (or `MONGODB_URI`), `DB_NAME`, `BETTER_AUTH_GOOGLE_CLIENT_ID` / `BETTER_AUTH_GOOGLE_SECRET`, `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`, `NEXT_PUBLIC_IMGBB_API_KEY`. `BETTER_AUTH_URL` must equal the API’s `CLIENT_URL` exactly — that pair is the JWT issuer/audience the server verifies, and the API fetches `/api/auth/jwks` from it.
+**Deployed pair (project `zamanics-projects/bechedaw-client` → `https://bechedaw-client-seven.vercel.app`):**
+
+| Variable (client, Production) | Value |
+| --- | --- |
+| `NEXT_PUBLIC_API_URL` | `https://bechedaw-server-sigma-one.vercel.app` |
+| `NEXT_PUBLIC_SERVER_URL` | `https://bechedaw-server-sigma-one.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | `https://bechedaw-client-seven.vercel.app` |
+| `BETTER_AUTH_URL` | `https://bechedaw-client-seven.vercel.app` |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | `https://bechedaw-client-seven.vercel.app` |
+
+`BETTER_AUTH_URL` (client) and `CLIENT_URL` (server, Production) **must be the exact same public origin** — that pair is the JWT issuer/audience the API verifies, and the API fetches `/api/auth/jwks` from it. After changing either, redeploy both projects. The same origin must also be allowed by the server's CORS list (it reads `CLIENT_URL`).
+
+Deploy flow: `vercel link --yes --project bechedaw-client` (a stale `.vercel/project.json` pointing at a deleted project makes `vercel deploy` fail with a project-name error), then set env vars with `vercel env add <KEY> production --value <value> --yes --force` (`NEXT_PUBLIC_*` keys that look like credentials need `--no-sensitive`), then `vercel --prod`.
+
+Client project environment: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_APP_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_TRUSTED_ORIGINS`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_DB_URL` (or `MONGODB_URI`), `DB_NAME`, `BETTER_AUTH_GOOGLE_CLIENT_ID` / `BETTER_AUTH_GOOGLE_SECRET`, `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`, `NEXT_PUBLIC_IMGBB_API_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `CHATBOT_REQUIRE_AUTH`. `.vercelignore` keeps `node_modules`, `.next*`, `.vercel` and `.env*` out of the upload.
 
 > The payment webhook must be registered against `POST <api>/api/payments/webhook` with its signing secret set as `STRIPE_WEBHOOK_SECRET`; until then the success page confirms payment through `GET /api/payments/verify`.

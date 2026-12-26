@@ -45,6 +45,7 @@ next-env.d.ts
 AGENTS.md
 
 .vercel
+.env*
 
 # local production build output directories
 /.next-build*/

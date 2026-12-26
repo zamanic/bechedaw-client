@@ -1,0 +1,24 @@
+# ---------------------------------------------------------------------------
+# Vercel CLI upload filter.
+#
+# `vercel deploy` uploads the working directory as-is and only honours this file
+# -- it does NOT read .gitignore. Without it the multi-gigabyte local build
+# output below is uploaded along with ~19 MB of real source (the upload aborts).
+# Vercel runs `npm install` and `next build` itself, so everything listed here is
+# a locally generated artefact and is never needed to build or run the app.
+# ---------------------------------------------------------------------------
+
+# Local build output. next.config.ts redirects distDir to .next-build* when the
+# Windows sandbox blocks deleting .next, so all of those variants sit on disk.
+.next
+.next-build*
+
+# Dependencies -- Vercel installs these at build time.
+node_modules
+
+# Local CLI state and secrets.
+.vercel
+.env*
+
+# Agent/editor notes -- not part of the deployed application.
+AGENTS.md
