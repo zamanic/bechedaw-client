@@ -195,6 +195,13 @@ Sign in with each to see the matching dashboard. The seed also includes two more
 
 **Card payments** use Stripe’s test card **`4242 4242 4242 4242`** (any future expiry, any CVC). The `pending@bechedaw.com` login is the one to use to see the “awaiting approval” seller state.
 
+Admin Email: admin@bechedaw.com
+Admin Password: Admin123
+Live Site Link: https://bechedaw-client-seven.vercel.app
+GitHub Repository (Server): https://github.com/zamanic/bechedaw-server
+GitHub Repository (Client): https://github.com/zamanic/bechedaw-client
+Server= https://bechedaw-server-sigma-one.vercel.app
+
 ---
 
 ## Additional features (beyond Assignment-10)
